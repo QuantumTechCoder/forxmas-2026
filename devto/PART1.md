@@ -75,6 +75,10 @@ npm install
 npm run dev
 ```
 
-If you enjoyed **Part 1**, drop a ❤️ or 🦄 and stay tuned for **Part 2**!
+If you enjoyed **Part 1**, please **definitely drop a ⭐ Star on the [GitHub repo](https://github.com/QuantumTechCoder/forxmas-2026)** — it means a lot and keeps the cabin warm!
+
+And I'd love to see your setup: **drop a screenshot in the comments of you enjoying your configured vibe!** (Blind open or closed, Heavy Blizzard vs. Clear Starry Night, fireplace on/off, your Cozy Mixer levels — show me how you've dialed in your cabin!)
+
+Stay tuned for **Part 2**! 🎄☕
 
 #showdev
