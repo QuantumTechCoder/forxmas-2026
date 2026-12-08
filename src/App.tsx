@@ -1,4 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faFire, faHeart } from '@fortawesome/free-solid-svg-icons';
 import { CozyCabinScene } from './components/CozyCabinScene';
 import { SoundMixerPill, type ChannelState } from './components/SoundMixerPill';
 import { CustomizePill } from './components/CustomizePill';
@@ -178,7 +180,9 @@ export function App() {
           aria-label="Loading your cabin"
         >
           <div className="loader-card">
-            <span className="loader-flame" aria-hidden="true">🔥</span>
+            <span className="loader-flame" aria-hidden="true">
+              <FontAwesomeIcon icon={faFire} />
+            </span>
             <p className="loader-text">Loading your cabin...</p>
             <div className="loader-bar">
               <div className="loader-bar-fill" />
@@ -198,7 +202,11 @@ export function App() {
 
       {/* Bottom Corner Watermark Badge */}
       <footer className="watermark-badge">
-        Made with <span aria-label="love">❤️</span> by quantumtechcoder
+        Made with{' '}
+        <span aria-label="love" className="watermark-heart">
+          <FontAwesomeIcon icon={faHeart} />
+        </span>{' '}
+        by quantumtechcoder
       </footer>
     </main>
   );

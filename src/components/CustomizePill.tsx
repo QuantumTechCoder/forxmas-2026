@@ -1,4 +1,12 @@
 import React, { useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faTree,
+  faFire,
+  faChevronDown,
+  faChevronRight,
+} from '@fortawesome/free-solid-svg-icons';
+import { FirewoodLogIcon, WindowBlindIcon } from './CustomIcons';
 import type { WeatherMode } from '../audio/cozyAudio';
 import type {
   CabinCustomization,
@@ -78,9 +86,12 @@ export const CustomizePill: React.FC<CustomizePillProps> = ({
           aria-expanded={expanded}
           aria-label={expanded ? 'Collapse cabin customization' : 'Expand cabin customization'}
         >
-          <span aria-hidden="true">🎄</span>
+          <FontAwesomeIcon icon={faTree} className="cust-trigger-icon" />
           <span className="customize-title">Customize Cabin</span>
-          <span className="customize-chevron">{expanded ? '▾' : '▸'}</span>
+          <FontAwesomeIcon
+            icon={expanded ? faChevronDown : faChevronRight}
+            className="customize-chevron"
+          />
         </button>
       </div>
 
@@ -190,14 +201,22 @@ export const CustomizePill: React.FC<CustomizePillProps> = ({
                 className={`cust-chip ${fireOn ? 'is-active' : ''}`}
                 onClick={onToggleFire}
               >
-                {fireOn ? '🔥 Fire Lit' : '🪵 Fire Out'}
+                {fireOn ? (
+                  <>
+                    <FontAwesomeIcon icon={faFire} /> Fire Lit
+                  </>
+                ) : (
+                  <>
+                    <FirewoodLogIcon /> Fire Out
+                  </>
+                )}
               </button>
               <button
                 type="button"
                 className={`cust-chip ${blindClosed ? 'is-active' : ''}`}
                 onClick={onToggleBlind}
               >
-                {blindClosed ? '🪟 Blind Closed' : '🪟 Blind Open'}
+                <WindowBlindIcon /> {blindClosed ? 'Blind Closed' : 'Blind Open'}
               </button>
             </div>
           </div>

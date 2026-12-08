@@ -1,4 +1,14 @@
 import React, { useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faFire,
+  faWind,
+  faMusic,
+  faKeyboard,
+  faChevronDown,
+  faChevronRight,
+} from '@fortawesome/free-solid-svg-icons';
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import type { SoundChannelId } from '../audio/cozyAudio';
 
 export interface ChannelState {
@@ -14,11 +24,11 @@ interface SoundMixerPillProps {
   onToggleMute: (id: SoundChannelId) => void;
 }
 
-const CHANNEL_META: Array<{ id: SoundChannelId; label: string; icon: string }> = [
-  { id: 'fireplace', label: 'Fireplace Crackle', icon: '🔥' },
-  { id: 'wind', label: 'Winter Wind', icon: '🌬️' },
-  { id: 'musicBox', label: 'Lo-Fi Holiday Music Box', icon: '🎶' },
-  { id: 'keycaps', label: 'Soft Mechanical Keycaps', icon: '⌨️' },
+const CHANNEL_META: Array<{ id: SoundChannelId; label: string; icon: IconDefinition }> = [
+  { id: 'fireplace', label: 'Fireplace Crackle', icon: faFire },
+  { id: 'wind', label: 'Winter Wind', icon: faWind },
+  { id: 'musicBox', label: 'Lo-Fi Holiday Music Box', icon: faMusic },
+  { id: 'keycaps', label: 'Soft Mechanical Keycaps', icon: faKeyboard },
 ];
 
 export const SoundMixerPill: React.FC<SoundMixerPillProps> = ({
@@ -55,7 +65,7 @@ export const SoundMixerPill: React.FC<SoundMixerPillProps> = ({
             aria-expanded={expanded}
             aria-label={expanded ? 'Collapse sound mixer' : 'Expand sound mixer'}
           >
-            {expanded ? '▾' : '▸'}
+            <FontAwesomeIcon icon={expanded ? faChevronDown : faChevronRight} />
           </button>
         </div>
       </div>
@@ -73,7 +83,7 @@ export const SoundMixerPill: React.FC<SoundMixerPillProps> = ({
                   aria-label={`${ch.muted ? 'Unmute' : 'Mute'} ${label}`}
                   title={ch.muted ? `Unmute ${label}` : `Mute ${label}`}
                 >
-                  <span aria-hidden="true">{icon}</span>
+                  <FontAwesomeIcon icon={icon} />
                 </button>
                 <div className="slider-col">
                   <div className="slider-label-row">

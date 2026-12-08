@@ -29,7 +29,7 @@ In **Part 2**, I overhauled the two main cozy focal points of the room — the *
 ### 1. Realistic Procedural Pine-Needle Christmas Tree (`TreeCanvas.tsx`) 🎄
 Instead of simple flat polygons, the miniature desk tree is now rendered on `<canvas>` with **hundreds of individual layered pine needles** radiating along woody branches:
 - **11 Tiers of Organic Pine Boughs**: Deep pine shadow under-layers paired with mid-emerald needles and warm fireplace-lit golden-green tips.
-- **Turned Wooden Pedestal Stand & Trunk**: Hand-turned wood stand with realistic shading and soft desk contact shadow.
+- **Smaller Speckled Clay Pot & Visible Trunk**: Hand-crafted terracotta clay pot with mineral speckles, rim collar, dark potting soil, and a visible woody trunk beneath the lowest pine boughs.
 - **Twinkling Fairy Lights & Glossy Ornaments**: 20 soft-bloom fairy lights plus 7 clickable glossy glass ornaments that switch palettes (**Classic**, **Candlelight**, **Sugarplum**)!
 
 ---

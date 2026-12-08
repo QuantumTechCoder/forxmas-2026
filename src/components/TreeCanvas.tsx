@@ -40,37 +40,58 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({ palette }) => {
 
     const rng = createRng(25122026);
 
-    // 1. Soft contact shadow on wooden desk
-    const shadow = octx.createRadialGradient(cx + 3, H - 16, 4, cx + 3, H - 16, 52);
-    shadow.addColorStop(0, 'rgba(18, 9, 6, 0.65)');
+    // 1. Soft contact shadow on wooden desk beneath clay pot
+    const shadow = octx.createRadialGradient(cx + 2, H - 20, 3, cx + 2, H - 20, 36);
+    shadow.addColorStop(0, 'rgba(18, 9, 6, 0.68)');
     shadow.addColorStop(1, 'rgba(18, 9, 6, 0)');
     octx.fillStyle = shadow;
     octx.beginPath();
-    octx.ellipse(cx + 3, H - 16, 52, 12, 0, 0, Math.PI * 2);
+    octx.ellipse(cx + 2, H - 20, 36, 9, 0, 0, Math.PI * 2);
     octx.fill();
 
-    // 2. Turned wooden pot / pedestal stand + woody trunk
-    const potGrad = octx.createLinearGradient(cx - 20, H - 40, cx + 20, H - 40);
-    potGrad.addColorStop(0, '#472a1c');
-    potGrad.addColorStop(0.45, '#6e432d');
-    potGrad.addColorStop(1, '#331d13');
-    octx.fillStyle = potGrad;
+    // 2. Smaller terracotta clay pot with organic speckled clay texture
+    const potTopY = H - 46;
+    const potBotY = H - 20;
+    const clayGrad = octx.createLinearGradient(cx - 14, potTopY, cx + 14, potTopY);
+    clayGrad.addColorStop(0, '#c4603e');
+    clayGrad.addColorStop(0.38, '#d9724e');
+    clayGrad.addColorStop(0.75, '#a84a2d');
+    clayGrad.addColorStop(1, '#7a331d');
+    octx.fillStyle = clayGrad;
     octx.beginPath();
-    octx.moveTo(cx - 19, H - 40);
-    octx.lineTo(cx - 14, H - 16);
-    octx.quadraticCurveTo(cx, H - 11, cx + 14, H - 16);
-    octx.lineTo(cx + 19, H - 40);
+    octx.moveTo(cx - 13, potTopY);
+    octx.lineTo(cx - 9, potBotY);
+    octx.quadraticCurveTo(cx, potBotY + 3.5, cx + 9, potBotY);
+    octx.lineTo(cx + 13, potTopY);
     octx.closePath();
     octx.fill();
 
-    octx.fillStyle = '#7d4d34';
+    // Clay rim collar
+    octx.fillStyle = '#cf6a47';
     octx.beginPath();
-    octx.ellipse(cx, H - 40, 20, 5.5, 0, 0, Math.PI * 2);
+    octx.roundRect(cx - 14.5, potTopY - 3, 29, 5, 2);
     octx.fill();
 
-    // Central woody trunk
-    octx.fillStyle = '#361f14';
-    octx.fillRect(cx - 4, 48, 8, H - 86);
+    // Clay speckles & mineral grit texture on pot
+    for (let i = 0; i < 48; i++) {
+      const px = cx + (rng() - 0.5) * 20;
+      const py = potTopY + rng() * (potBotY - potTopY);
+      octx.fillStyle = rng() > 0.5 ? 'rgba(72, 26, 14, 0.32)' : 'rgba(245, 196, 168, 0.25)';
+      octx.fillRect(px, py, 1.2, 1.2);
+    }
+
+    // Dark potting soil & visible woody trunk ("leg" above the clay pot)
+    octx.fillStyle = '#26160f';
+    octx.beginPath();
+    octx.ellipse(cx, potTopY - 2, 11.5, 3, 0, 0, Math.PI * 2);
+    octx.fill();
+
+    const trunkGrad = octx.createLinearGradient(cx - 4, 0, cx + 4, 0);
+    trunkGrad.addColorStop(0, '#4f2f1f');
+    trunkGrad.addColorStop(0.5, '#6b422d');
+    trunkGrad.addColorStop(1, '#301b11');
+    octx.fillStyle = trunkGrad;
+    octx.fillRect(cx - 3.8, 46, 7.6, potTopY - 46);
 
     // 3. Draw hundreds of realistic pine branches & individual pine needles (back to front)
     const drawNeedleSprig = (
@@ -115,30 +136,30 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({ palette }) => {
     const midNeedles = ['#1e3f2e', '#264d39', '#2e5942'];
     const litNeedles = ['#3c6949', '#4c7a52', '#64854d'];
 
-    // 11 tiers of organic radiating pine boughs from top (y=36) to bottom (y=178)
+    // 11 tiers of organic radiating pine boughs from top (y=34) down to y=134 (leaving trunk & clay pot clearly visible!)
     for (let tier = 0; tier < 11; tier++) {
       const prog = tier / 10;
-      const y = 38 + prog * 134;
-      const maxSpan = 14 + prog * 54;
+      const y = 34 + prog * 102;
+      const maxSpan = 13 + prog * 46;
       const branchCount = 5 + Math.floor(prog * 7);
 
       // Back shadow boughs
       for (let b = 0; b < branchCount; b++) {
         const frac = branchCount === 1 ? 0 : b / (branchCount - 1) - 0.5;
-        const sideAngle = Math.PI * 0.5 + frac * 1.45 + (rng() - 0.5) * 0.25;
-        const len = maxSpan * (0.75 + rng() * 0.35);
-        drawNeedleSprig(cx + frac * 8, y + rng() * 6, sideAngle, len, deepNeedles);
+        const sideAngle = Math.PI * 0.5 + frac * 1.55 + (rng() - 0.5) * 0.22;
+        const len = maxSpan * (0.72 + rng() * 0.28);
+        drawNeedleSprig(cx + frac * 7, y + rng() * 5, sideAngle, len, deepNeedles);
       }
 
       // Front mid & fireplace-lit boughs
       for (let b = 0; b < branchCount; b++) {
         const frac = branchCount === 1 ? 0 : b / (branchCount - 1) - 0.5;
-        const sideAngle = Math.PI * 0.5 + frac * 1.35 + (rng() - 0.5) * 0.2;
-        const len = maxSpan * (0.7 + rng() * 0.32);
+        const sideAngle = Math.PI * 0.5 + frac * 1.45 + (rng() - 0.5) * 0.18;
+        const len = maxSpan * (0.68 + rng() * 0.26);
         const isWarmSide = frac > 0.08;
         drawNeedleSprig(
-          cx + frac * 6,
-          y + 2 + rng() * 5,
+          cx + frac * 5,
+          y + 2 + rng() * 4,
           sideAngle,
           len,
           isWarmSide && rng() > 0.35 ? litNeedles : midNeedles
@@ -149,7 +170,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({ palette }) => {
     // Generate fairy-light positions nestled along the pine boughs
     const lights = Array.from({ length: 20 }, (_, i) => {
       const prog = 0.1 + (i / 19) * 0.82;
-      const y = 42 + prog * 130;
+      const y = 38 + prog * 104;
       const span = (10 + prog * 46) * (i % 2 === 0 ? 1 : -1) * (0.45 + (i % 3) * 0.22);
       return {
         x: cx + span,

@@ -1,4 +1,14 @@
 import React, { useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faSnowflake,
+  faCloudShowersHeavy,
+  faMoon,
+  faMugHot,
+  faTree,
+  faFire,
+} from '@fortawesome/free-solid-svg-icons';
+import { FirewoodLogIcon } from './CustomIcons';
 import type { WeatherMode } from '../audio/cozyAudio';
 import type { CabinCustomization, TreePaletteTheme } from '../types/cabinThemes';
 import { WindowSnowCanvas } from './WindowSnowCanvas';
@@ -38,9 +48,9 @@ const ORNAMENT_PALETTES: Record<TreePaletteTheme, string[]> = {
 };
 
 const WEATHER_LABELS: Record<WeatherMode, string> = {
-  flurries: '❄️ Gentle Flurries',
-  blizzard: '🌨️ Heavy Blizzard',
-  clear: '✨ Clear Starry Night',
+  flurries: 'Gentle Flurries',
+  blizzard: 'Heavy Blizzard',
+  clear: 'Clear Starry Night',
 };
 
 // Perspective keyboard keycap rows on the desk facing the window
@@ -451,20 +461,20 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
 
           {/* Show weather status badge ONLY when hovering over the window */}
           {hoveredZone === 'window' && (
-            <g className="zone-pill" transform="translate(350, 56)">
-              <rect x="-82" y="-14" width="164" height="26" rx="13" fill="#161110" fillOpacity="0.88" stroke="#ffb347" strokeOpacity="0.45" />
-              <text
-                x="0"
-                y="3"
-                textAnchor="middle"
-                fill="#f5e6d3"
-                fontSize="12"
-                fontWeight="600"
-                fontFamily="system-ui, sans-serif"
-              >
-                {WEATHER_LABELS[weather]}
-              </text>
-            </g>
+            <foreignObject x="260" y="40" width="180" height="32" pointerEvents="none">
+              <div className="svg-hover-pill">
+                <FontAwesomeIcon
+                  icon={
+                    weather === 'flurries'
+                      ? faSnowflake
+                      : weather === 'blizzard'
+                        ? faCloudShowersHeavy
+                        : faMoon
+                  }
+                />
+                <span>{WEATHER_LABELS[weather]}</span>
+              </div>
+            </foreignObject>
           )}
         </g>
 
@@ -662,20 +672,12 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           />
 
           {hoveredZone === 'mug' && (
-            <g transform="translate(176, 502)">
-              <rect x="-54" y="-12" width="108" height="22" rx="11" fill="#161110" fillOpacity="0.88" stroke="#d96b43" strokeOpacity="0.6" />
-              <text
-                x="0"
-                y="3"
-                textAnchor="middle"
-                fill="#f5e6d3"
-                fontSize="11"
-                fontWeight="600"
-                fontFamily="system-ui, sans-serif"
-              >
-                ☕ Refill Steam
-              </text>
-            </g>
+            <foreignObject x="116" y="488" width="120" height="28" pointerEvents="none">
+              <div className="svg-hover-pill">
+                <FontAwesomeIcon icon={faMugHot} />
+                <span>Refill Steam</span>
+              </div>
+            </foreignObject>
           )}
         </g>
 
@@ -742,20 +744,12 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           })}
 
           {hoveredZone === 'tree' && (
-            <g transform="translate(560, 340)">
-              <rect x="-66" y="-12" width="132" height="22" rx="11" fill="#161110" fillOpacity="0.88" stroke="#ffb347" strokeOpacity="0.5" />
-              <text
-                x="0"
-                y="3"
-                textAnchor="middle"
-                fill="#f5e6d3"
-                fontSize="11"
-                fontWeight="600"
-                fontFamily="system-ui, sans-serif"
-              >
-                🎄 Click Ornaments
-              </text>
-            </g>
+            <foreignObject x="488" y="322" width="144" height="28" pointerEvents="none">
+              <div className="svg-hover-pill">
+                <FontAwesomeIcon icon={faTree} />
+                <span>Click Ornaments</span>
+              </div>
+            </foreignObject>
           )}
         </g>
 
@@ -1061,20 +1055,12 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           </g>
 
           {hoveredZone === 'fireplace' && (
-            <g transform="translate(930, 284)">
-              <rect x="-72" y="-14" width="144" height="26" rx="13" fill="#161110" fillOpacity="0.88" stroke="#ffb347" strokeOpacity="0.4" />
-              <text
-                x="0"
-                y="3"
-                textAnchor="middle"
-                fill="#f5e6d3"
-                fontSize="12"
-                fontWeight="600"
-                fontFamily="system-ui, sans-serif"
-              >
-                {fireOn ? '🔥 Click to Extinguish' : '🪵 Click to Light Fire'}
-              </text>
-            </g>
+            <foreignObject x="850" y="268" width="160" height="30" pointerEvents="none">
+              <div className="svg-hover-pill">
+                {fireOn ? <FontAwesomeIcon icon={faFire} /> : <FirewoodLogIcon />}
+                <span>{fireOn ? 'Click to Extinguish' : 'Click to Light Fire'}</span>
+              </div>
+            </foreignObject>
           )}
         </g>
 
