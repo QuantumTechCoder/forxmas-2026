@@ -506,6 +506,20 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           <rect x="288" y="402" width="128" height="84" rx="8" fill="#8f8172" />
           {/* Dark turned-off glass screen */}
           <rect x="292" y="406" width="120" height="76" rx="6" fill="#13100f" />
+          {/* Subtle warm reflection of fireplace flames on the dark CRT glass */}
+          {fireOn && (
+            <g opacity="0.24" className="fire-pulse" pointerEvents="none">
+              <path
+                d="M362,480 C360,462 370,450 376,436 C382,450 390,444 392,432 C398,448 404,462 400,480 Z"
+                fill="#d96b43"
+                filter="url(#warmGlow)"
+              />
+              <path
+                d="M370,480 C370,468 376,458 382,448 C388,460 393,468 391,480 Z"
+                fill="#ffb347"
+              />
+            </g>
+          )}
           {/* Curved glass highlight */}
           <path
             d="M298,412 Q326,410 358,412 L310,476 Q298,476 298,464 Z"
@@ -646,33 +660,102 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           )}
         </g>
 
-        {/* ================= SMALL DESK CHRISTMAS TREE (3D & CLICKABLE ORNAMENTS) ================= */}
+        {/* ================= REALISTIC DESK CHRISTMAS TREE (LAYERED BOUGHS & FAIRY LIGHTS) ================= */}
         <g
           onMouseEnter={() => setHoveredZone('tree')}
           onMouseLeave={() => setHoveredZone(null)}
         >
-          <ellipse cx="564" cy="542" rx="44" ry="11" fill="#1e110c" opacity="0.55" />
+          {/* Soft cast shadow on desk */}
+          <ellipse cx="564" cy="544" rx="46" ry="11" fill="#1b0f0b" opacity="0.58" />
 
+          {/* Turned wooden pot / pedestal base */}
+          <path d="M542,516 L547,540 Q560,545 573,540 L578,516 Z" fill="#5e3927" />
+          <ellipse cx="560" cy="516" rx="20" ry="5.5" fill="#784b34" />
+          <rect x="556" y="498" width="8" height="19" fill="#3d2418" />
+
+          {/* Layered organic pine boughs (back shadow layer -> mid pine -> warm fireplace-lit tips) */}
+          {/* Tier 1 (Bottom bough) */}
           <path
-            d="M537,512 L543,540 Q560,545 577,540 L583,512 Z"
-            fill="url(#mugGrad)"
+            d="M560,448 L540,474 L526,472 L512,494 L496,506 L516,512 L528,504 L542,516 L556,508 L568,517 L584,507 L598,514 L618,505 L604,492 L590,472 L576,475 Z"
+            fill="#162b20"
           />
-          <ellipse cx="560" cy="512" rx="25" ry="6.5" fill="#e67e55" />
-          <ellipse cx="560" cy="512" rx="20" ry="4.5" fill="#2b1b15" />
+          <path
+            d="M560,444 L544,468 L530,466 L516,488 L502,500 L520,505 L534,498 L546,508 L560,502 L574,509 L588,499 L602,506 L614,498 L600,484 L586,466 L574,469 Z"
+            fill="#234232"
+          />
 
-          <path d="M560,442 L502,506 Q560,518 618,506 Z" fill="#21382e" />
-          <path d="M560,406 L512,474 Q560,484 608,474 Z" fill="#2a473b" />
-          <path d="M560,372 L523,436 Q560,444 597,436 Z" fill="#35594a" />
-          <path d="M560,372 L523,436 L540,438 Z" fill="#467360" opacity="0.45" />
+          {/* Tier 2 (Lower-mid bough) */}
+          <path
+            d="M560,418 L544,442 L532,440 L518,462 L506,474 L524,478 L536,470 L550,480 L562,472 L574,480 L588,470 L602,477 L612,468 L598,454 L584,438 L572,441 Z"
+            fill="#193024"
+          />
+          <path
+            d="M560,414 L546,438 L534,436 L522,456 L512,468 L528,472 L540,464 L552,473 L564,466 L576,473 L590,464 L604,469 L594,452 L582,436 L570,438 Z"
+            fill="#294c3a"
+          />
 
-          <g transform="translate(560, 366)" filter="url(#warmGlow)">
+          {/* Tier 3 (Upper-mid bough) */}
+          <path
+            d="M560,390 L546,412 L536,411 L524,432 L516,442 L532,446 L544,438 L556,446 L568,438 L580,445 L594,438 L604,440 L592,424 L580,410 L570,412 Z"
+            fill="#1f3b2c"
+          />
+          <path
+            d="M560,386 L548,408 L538,407 L528,426 L522,436 L536,440 L548,432 L558,440 L570,432 L582,439 L598,434 L588,420 L578,406 L568,408 Z"
+            fill="#315944"
+          />
+
+          {/* Tier 4 (Top crown bough) */}
+          <path
+            d="M560,352 L550,374 L542,375 L534,394 L528,406 L542,410 L552,403 L562,410 L574,403 L588,407 L582,390 L574,374 L566,375 Z"
+            fill="#39664e"
+          />
+          {/* Warm amber fireplace-lit needle tips on right side */}
+          <g fill="#5b7a4c" opacity="0.55" pointerEvents="none">
+            <polygon points="572,374 584,394 574,398" />
+            <polygon points="578,406 596,428 582,432" />
+            <polygon points="584,438 604,462 588,465" />
+            <polygon points="588,470 612,494 594,498" />
+          </g>
+
+          {/* Delicate draped warm fairy-light wire */}
+          <path
+            d="M548,384 Q560,394 574,388 M538,410 Q560,422 584,414 M528,440 Q560,454 594,444 M516,472 Q560,488 604,476 M508,500 Q560,514 612,500"
+            fill="none"
+            stroke="#3d2c1e"
+            strokeWidth="1.2"
+            opacity="0.7"
+          />
+
+          {/* Warm glowing fairy lights woven along the boughs */}
+          <g filter="url(#warmGlow)" pointerEvents="none">
+            <circle cx="554" cy="388" r="2.2" fill="#ffe494" className="twinkle-fast" />
+            <circle cx="569" cy="389" r="2.2" fill="#ffb347" className="twinkle-slow" />
+            <circle cx="545" cy="415" r="2.3" fill="#ffe494" className="twinkle-slow" />
+            <circle cx="562" cy="418" r="2.4" fill="#ffd166" className="twinkle-fast" />
+            <circle cx="578" cy="415" r="2.2" fill="#ffe494" className="twinkle-slow" />
+            <circle cx="534" cy="445" r="2.4" fill="#ffb347" className="twinkle-fast" />
+            <circle cx="554" cy="449" r="2.3" fill="#ffe494" className="twinkle-slow" />
+            <circle cx="574" cy="448" r="2.5" fill="#ffd166" className="twinkle-fast" />
+            <circle cx="589" cy="444" r="2.2" fill="#ffe494" className="twinkle-slow" />
+            <circle cx="522" cy="476" r="2.5" fill="#ffe494" className="twinkle-slow" />
+            <circle cx="546" cy="482" r="2.4" fill="#ffb347" className="twinkle-fast" />
+            <circle cx="570" cy="483" r="2.4" fill="#ffe494" className="twinkle-slow" />
+            <circle cx="596" cy="477" r="2.5" fill="#ffd166" className="twinkle-fast" />
+            <circle cx="535" cy="506" r="2.4" fill="#ffe494" className="twinkle-fast" />
+            <circle cx="564" cy="508" r="2.5" fill="#ffb347" className="twinkle-slow" />
+            <circle cx="592" cy="504" r="2.4" fill="#ffe494" className="twinkle-fast" />
+          </g>
+
+          {/* Golden star topper */}
+          <g transform="translate(560, 346)" filter="url(#warmGlow)">
             <polygon
               points="0,-13 3.5,-4 13,-4 5.5,2 8.5,11 0,5.5 -8.5,11 -5.5,2 -13,-4 -3.5,-4"
-              fill="#ffb347"
+              fill="#ffd166"
               className="twinkle-slow"
             />
           </g>
 
+          {/* Clickable glossy glass ornaments */}
           {ORNAMENTS.map((orn, idx) => {
             const isPopped = poppedOrnament === idx;
             return (
@@ -709,6 +792,8 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
                   className="ornament-twinkle"
                   style={{ animationDelay: orn.delay, transition: 'r 0.2s ease' }}
                 />
+                {/* Glossy specular dot */}
+                <circle cx={orn.cx - 1.5} cy={orn.cy - 1.5} r="1.2" fill="#ffffff" opacity="0.7" />
               </g>
             );
           })}
@@ -794,7 +879,7 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           </g>
         </g>
 
-        {/* ================= 3. 3D BRICK/STONE FIREPLACE (CENTER-RIGHT) ================= */}
+        {/* ================= 3. REALISTIC RIVER-STONE FIREPLACE (CENTER-RIGHT) ================= */}
         <g
           className="interactive-zone"
           onClick={onToggleFire}
@@ -811,155 +896,251 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           }}
         >
           {/* Ambient shadow behind fireplace */}
-          <rect x="765" y="348" width="338" height="270" rx="8" fill="#0b0706" opacity="0.55" />
+          <rect x="762" y="346" width="342" height="274" rx="8" fill="#0b0706" opacity="0.6" />
 
-          {/* Chimney breast */}
-          <rect x="819" y="42" width="222" height="294" fill="#2a201d" />
-          <g stroke="#1b1412" strokeWidth="2">
-            <rect x="827" y="54" width="66" height="32" rx="5" fill="url(#stoneGrad)" />
-            <rect x="899" y="54" width="76" height="32" rx="5" fill="url(#stoneGrad)" />
-            <rect x="981" y="54" width="52" height="32" rx="5" fill="url(#stoneGrad)" />
-            <rect x="827" y="92" width="90" height="34" rx="5" fill="url(#stoneGrad)" />
-            <rect x="923" y="92" width="54" height="34" rx="5" fill="url(#stoneGrad)" />
-            <rect x="983" y="92" width="50" height="34" rx="5" fill="url(#stoneGrad)" />
-            <rect x="827" y="132" width="56" height="34" rx="5" fill="url(#stoneGrad)" />
-            <rect x="889" y="132" width="84" height="34" rx="5" fill="url(#stoneGrad)" />
-            <rect x="979" y="132" width="54" height="34" rx="5" fill="url(#stoneGrad)" />
-            <rect x="827" y="172" width="78" height="34" rx="5" fill="url(#stoneGrad)" />
-            <rect x="911" y="172" width="64" height="34" rx="5" fill="url(#stoneGrad)" />
-            <rect x="981" y="172" width="52" height="34" rx="5" fill="url(#stoneGrad)" />
-            <rect x="827" y="212" width="62" height="34" rx="5" fill="url(#stoneGrad)" />
-            <rect x="895" y="212" width="82" height="34" rx="5" fill="url(#stoneGrad)" />
-            <rect x="983" y="212" width="50" height="34" rx="5" fill="url(#stoneGrad)" />
-            <rect x="827" y="252" width="86" height="34" rx="5" fill="url(#stoneGrad)" />
-            <rect x="919" y="252" width="114" height="34" rx="5" fill="url(#stoneGrad)" />
-            <rect x="827" y="292" width="102" height="32" rx="5" fill="url(#stoneGrad)" />
-            <rect x="935" y="292" width="98" height="32" rx="5" fill="url(#stoneGrad)" />
+          {/* Chimney breast mortar bed */}
+          <rect x="816" y="42" width="228" height="294" fill="#1e1512" />
+          {/* Irregular natural river-stone chimney masonry */}
+          <g stroke="#140e0c" strokeWidth="2.2" strokeLinejoin="round">
+            <polygon points="822,48 886,46 894,76 820,80" fill="#463730" />
+            <polygon points="898,46 972,48 968,82 896,78" fill="#3a2d27" />
+            <polygon points="976,48 1038,46 1038,84 972,82" fill="#4f3e36" />
+
+            <polygon points="820,84 868,82 874,116 820,120" fill="#382b26" />
+            <polygon points="878,82 946,84 954,122 876,118" fill="#514038" />
+            <polygon points="958,84 1038,86 1036,124 956,122" fill="#41332c" />
+
+            <polygon points="820,124 904,122 908,162 820,160" fill="#4c3c34" />
+            <polygon points="912,124 982,126 976,164 910,162" fill="#392c27" />
+            <polygon points="986,126 1038,128 1038,166 980,164" fill="#524139" />
+
+            <polygon points="820,164 872,166 878,204 820,206" fill="#3c2f29" />
+            <polygon points="882,166 958,166 952,208 880,204" fill="#493932" />
+            <polygon points="962,168 1038,168 1038,208 956,208" fill="#372b25" />
+
+            <polygon points="820,210 912,208 908,248 820,250" fill="#524138" />
+            <polygon points="916,210 988,212 982,252 912,248" fill="#41322c" />
+            <polygon points="992,212 1038,212 1038,252 986,252" fill="#4b3b34" />
+
+            <polygon points="820,254 886,252 892,292 820,294" fill="#3c2f29" />
+            <polygon points="896,254 970,254 964,294 894,292" fill="#4f3e36" />
+            <polygon points="974,256 1038,256 1038,294 968,294" fill="#382c26" />
+
+            <polygon points="820,298 928,296 924,332 820,332" fill="#473831" />
+            <polygon points="932,298 1038,298 1038,332 928,332" fill="#3d302a" />
           </g>
 
-          {/* Main fireplace stone body */}
-          <rect x="773" y="356" width="314" height="256" rx="6" fill="#2c211e" filter="url(#softShadow)" />
+          {/* Main fireplace stone body mortar */}
+          <rect x="770" y="354" width="320" height="258" rx="6" fill="#1b1310" filter="url(#softShadow)" />
 
-          {/* Stone surround bricks */}
-          <g stroke="#1c1412" strokeWidth="2">
-            <rect x="783" y="376" width="60" height="42" rx="6" fill="url(#stoneGrad)" />
-            <rect x="783" y="424" width="60" height="44" rx="6" fill="url(#stoneGrad)" />
-            <rect x="783" y="474" width="60" height="42" rx="6" fill="url(#stoneGrad)" />
-            <rect x="783" y="522" width="60" height="42" rx="6" fill="url(#stoneGrad)" />
-            <rect x="783" y="570" width="60" height="38" rx="6" fill="url(#stoneGrad)" />
-            <rect x="1017" y="376" width="60" height="42" rx="6" fill="url(#stoneGrad)" />
-            <rect x="1017" y="424" width="60" height="44" rx="6" fill="url(#stoneGrad)" />
-            <rect x="1017" y="474" width="60" height="42" rx="6" fill="url(#stoneGrad)" />
-            <rect x="1017" y="522" width="60" height="42" rx="6" fill="url(#stoneGrad)" />
-            <rect x="1017" y="570" width="60" height="38" rx="6" fill="url(#stoneGrad)" />
-            <rect x="849" y="376" width="52" height="40" rx="6" fill="url(#stoneGrad)" />
-            <rect x="905" y="376" width="50" height="40" rx="6" fill="url(#stoneGrad)" />
-            <rect x="959" y="376" width="52" height="40" rx="6" fill="url(#stoneGrad)" />
+          {/* Irregular River-Stone Pillars & Arched Surround */}
+          <g stroke="#120c0a" strokeWidth="2.2" strokeLinejoin="round">
+            {/* Left river-stone column */}
+            <polygon points="776,368 838,370 842,410 774,412" fill="#4a3a33" />
+            <polygon points="774,416 844,414 840,458 776,462" fill="#3a2e28" />
+            <polygon points="776,466 842,462 846,508 774,510" fill="#524038" />
+            <polygon points="774,514 844,512 840,560 776,562" fill="#41332c" />
+            <polygon points="776,566 844,564 846,608 774,608" fill="#382b26" />
+
+            {/* Right river-stone column */}
+            <polygon points="1022,370 1084,368 1086,412 1018,410" fill="#483932" />
+            <polygon points="1016,414 1086,416 1084,462 1020,458" fill="#3d302a" />
+            <polygon points="1018,462 1084,466 1086,510 1014,508" fill="#514038" />
+            <polygon points="1016,512 1086,514 1084,562 1020,560" fill="#3f312b" />
+            <polygon points="1016,564 1084,566 1086,608 1014,608" fill="#362a25" />
+
+            {/* Upper corner stones */}
+            <polygon points="842,370 896,368 892,406 844,412" fill="#3e312b" />
+            <polygon points="964,368 1018,370 1016,412 968,406" fill="#4c3c34" />
+
+            {/* Arched voussoir stones + keystone over firebox */}
+            <polygon points="844,414 876,396 888,426 854,442" fill="#54423a" />
+            <polygon points="878,394 912,384 916,418 890,424" fill="#463730" />
+            <polygon points="914,382 946,382 944,418 916,418" fill="#5b473e" />
+            <polygon points="948,384 982,394 970,424 944,418" fill="#463730" />
+            <polygon points="984,396 1016,414 1006,442 972,426" fill="#524038" />
           </g>
 
-          {/* 3D Recessed Firebox */}
+          {/* 3D Recessed Arched Firebox */}
           <path
-            d="M849,610 L849,446 Q849,424 873,424 L987,424 Q1011,424 1011,446 L1011,610 Z"
-            fill="#110b09"
+            d="M848,608 L848,452 Q848,414 930,414 Q1012,414 1012,452 L1012,608 Z"
+            fill="#0e0908"
           />
-          <polygon points="849,446 871,458 871,584 849,610" fill="#1e1411" />
-          <polygon points="1011,446 989,458 989,584 1011,610" fill="#1e1411" />
-          <rect x="871" y="438" width="118" height="146" fill="#170f0d" />
-          <g stroke="#291c18" strokeWidth="1.5" opacity="0.65">
-            <line x1="871" y1="470" x2="989" y2="470" />
-            <line x1="871" y1="504" x2="989" y2="504" />
-            <line x1="871" y1="538" x2="989" y2="538" />
-            <line x1="871" y1="572" x2="989" y2="572" />
+          {/* Inner recessed brick/stone walls */}
+          <polygon points="848,452 872,462 872,584 848,608" fill="#1d1310" />
+          <polygon points="1012,452 988,462 988,584 1012,608" fill="#1d1310" />
+          <rect x="872" y="432" width="116" height="152" fill="#140d0b" />
+          <g stroke="#291b17" strokeWidth="1.5" opacity="0.65">
+            <line x1="872" y1="466" x2="988" y2="466" />
+            <line x1="872" y1="502" x2="988" y2="502" />
+            <line x1="872" y1="538" x2="988" y2="538" />
+            <line x1="872" y1="572" x2="988" y2="572" />
           </g>
-          <polygon points="871,584 989,584 1011,610 849,610" fill="#221714" />
+          {/* Firebox ash floor */}
+          <polygon points="872,584 988,584 1012,608 848,608" fill="#211613" />
 
+          {/* Warm firelight glow inside firebox & rim-lit arch stones */}
           {fireOn && (
-            <ellipse cx="930" cy="554" rx="82" ry="68" fill="url(#fireboxGlow)" className="fire-pulse" />
+            <>
+              <ellipse cx="930" cy="548" rx="84" ry="74" fill="url(#fireboxGlow)" className="fire-pulse" />
+              <path
+                d="M846,608 L846,452 Q846,414 930,414 Q1014,414 1014,452 L1014,608"
+                fill="none"
+                stroke="#ffb347"
+                strokeWidth="3.5"
+                opacity="0.32"
+                filter="url(#warmGlow)"
+                pointerEvents="none"
+              />
+            </>
           )}
 
           {/* 3D Firewood logs */}
           <g>
-            <rect x="879" y="574" width="106" height="20" rx="9" fill="#3a2219" transform="rotate(-4 932 584)" />
-            <rect x="871" y="584" width="114" height="21" rx="9" fill="#523224" transform="rotate(4 928 594)" />
-            <ellipse cx="877" cy="590" rx="8" ry="10" fill="#78503c" />
-            <ellipse cx="877" cy="590" rx="4" ry="5.5" fill="#5e3c2c" />
-            <ellipse cx="983" cy="581" rx="7" ry="9" fill="#704a37" />
+            <rect x="880" y="566" width="102" height="18" rx="8" fill="#3a2219" transform="rotate(-5 930 575)" />
+            <rect x="874" y="576" width="110" height="19" rx="8" fill="#523224" transform="rotate(4 930 585)" />
+            <ellipse cx="880" cy="582" rx="7.5" ry="9.5" fill="#78503c" />
+            <ellipse cx="880" cy="582" rx="3.8" ry="5" fill="#5e3c2c" />
+            <ellipse cx="980" cy="573" rx="6.5" ry="8.5" fill="#704a37" />
             {fireOn && (
               <g className="fire-pulse">
-                <ellipse cx="930" cy="602" rx="48" ry="7" fill="#d96b43" opacity="0.88" />
-                <ellipse cx="925" cy="601" rx="28" ry="4" fill="#ffb347" opacity="0.95" />
+                <ellipse cx="930" cy="598" rx="50" ry="7" fill="#d96b43" opacity="0.9" />
+                <ellipse cx="926" cy="597" rx="30" ry="4" fill="#ffb347" opacity="0.95" />
               </g>
             )}
           </g>
 
-          {/* Animated SVG Flames */}
+          {/* Realistic Multi-Tongue Animated SVG Flames */}
           {fireOn && (
             <g className="flames-group" filter="url(#warmGlow)">
               <path
                 className="flame-outer"
-                d="M890,594 C884,554 906,526 918,490 C928,518 944,506 946,480 C962,514 978,548 968,594 Z"
-                fill="#d96b43"
+                d="M884,592 C878,554 894,524 904,492 C912,516 920,488 928,464 C938,492 946,512 954,484 C966,516 980,548 972,592 Z"
+                fill="#d44d28"
               />
               <path
                 className="flame-mid"
-                d="M900,594 C898,562 914,536 928,504 C938,532 956,546 958,594 Z"
-                fill="#ffb347"
+                d="M896,592 C894,560 908,532 920,498 C928,522 938,504 944,486 C954,520 964,548 960,592 Z"
+                fill="#ff9e3d"
               />
               <path
                 className="flame-inner"
-                d="M912,594 C912,572 922,554 930,534 C940,556 946,572 944,594 Z"
-                fill="#ffe599"
+                d="M910,592 C908,568 918,546 928,520 C938,546 950,566 946,592 Z"
+                fill="#ffe9a6"
               />
-              <circle cx="914" cy="514" r="2.5" fill="#ffb347" className="ember-1" />
-              <circle cx="942" cy="526" r="2" fill="#ffe599" className="ember-2" />
-              <circle cx="928" cy="498" r="2.2" fill="#d96b43" className="ember-3" />
+              <circle cx="912" cy="508" r="2.4" fill="#ffb347" className="ember-1" />
+              <circle cx="944" cy="518" r="2" fill="#ffe599" className="ember-2" />
+              <circle cx="928" cy="488" r="2.2" fill="#d96b43" className="ember-3" />
             </g>
           )}
 
-          {/* 3D Raised Hearth Stone Slab */}
-          <polygon points="739,658 1121,658 1129,668 731,668" fill="#090605" opacity="0.58" />
-          <polygon points="757,608 1103,608 1125,640 735,640" fill="url(#hearthTopGrad)" />
-          <rect x="735" y="640" width="390" height="18" rx="4" fill="#3a2c28" />
-          <line x1="735" y1="640" x2="1125" y2="640" stroke="#6c564f" strokeWidth="2" />
+          {/* Wrought-Iron Fireplace Grate */}
+          <g stroke="#1c1817" strokeWidth="3" strokeLinecap="round">
+            <line x1="874" y1="596" x2="986" y2="596" />
+            <line x1="882" y1="596" x2="878" y2="608" />
+            <line x1="978" y1="596" x2="982" y2="608" />
+            <line x1="888" y1="576" x2="888" y2="596" />
+            <line x1="905" y1="576" x2="905" y2="596" />
+            <line x1="922" y1="576" x2="922" y2="596" />
+            <line x1="939" y1="576" x2="939" y2="596" />
+            <line x1="956" y1="576" x2="956" y2="596" />
+            <line x1="973" y1="576" x2="973" y2="596" />
+          </g>
 
-          {/* 3D Wooden Mantelpiece */}
-          <polygon points="767,326 1093,326 1107,346 753,346" fill="#6b4637" />
-          <rect x="753" y="346" width="354" height="18" rx="4" fill="#472d22" filter="url(#softShadow)" />
-          <line x1="753" y1="346" x2="1107" y2="346" stroke="#7c5241" strokeWidth="1.5" />
+          {/* 3D Raised Stone Hearth Slab */}
+          <polygon points="736,658 1124,658 1132,668 728,668" fill="#090605" opacity="0.6" />
+          <polygon points="754,608 1106,608 1128,640 732,640" fill="url(#hearthTopGrad)" />
+          <rect x="732" y="640" width="396" height="18" rx="4" fill="#382a26" />
+          <line x1="732" y1="640" x2="1128" y2="640" stroke="#6e5851" strokeWidth="2" />
+          {/* Natural stone hearth seam lines */}
+          <line x1="850" y1="608" x2="844" y2="640" stroke="#2c211e" strokeWidth="2" opacity="0.7" />
+          <line x1="1010" y1="608" x2="1016" y2="640" stroke="#2c211e" strokeWidth="2" opacity="0.7" />
 
-          {/* Mantel Christmas Garland & Stockings */}
+          {/* Wrought-Iron Fireplace Tool Set on left of hearth */}
+          <g stroke="#221d1c" strokeWidth="2.5" strokeLinecap="round">
+            <line x1="762" y1="538" x2="762" y2="626" />
+            <ellipse cx="762" cy="628" rx="12" ry="3.5" fill="#221d1c" stroke="none" />
+            <line x1="752" y1="544" x2="772" y2="544" />
+            <line x1="754" y1="544" x2="754" y2="618" strokeWidth="1.8" />
+            <line x1="770" y1="544" x2="770" y2="618" strokeWidth="1.8" />
+            <circle cx="762" cy="536" r="3" fill="#3a312f" stroke="none" />
+          </g>
+
+          {/* 3D Heavy Timber Mantelpiece */}
+          <polygon points="764,324 1096,324 1110,344 750,344" fill="#6b4637" />
+          <rect x="750" y="344" width="360" height="20" rx="4" fill="#472d22" filter="url(#softShadow)" />
+          <line x1="750" y1="344" x2="1110" y2="344" stroke="#7c5241" strokeWidth="1.5" />
+
+          {/* Lush Pine Garland with Twinkling Fairy Lights on Mantel */}
           <path
-            d="M771,366 Q851,392 930,366 Q1009,392 1089,366"
+            d="M766,364 Q848,392 930,364 Q1012,392 1094,364"
             fill="none"
-            stroke="#243d33"
-            strokeWidth="12"
+            stroke="#1a3026"
+            strokeWidth="15"
             strokeLinecap="round"
           />
-          <circle cx="813" cy="376" r="4" fill="#ffb347" className="twinkle-fast" />
-          <circle cx="875" cy="376" r="4" fill="#d96b43" />
-          <circle cx="930" cy="366" r="4.5" fill="#ffb347" className="twinkle-slow" />
-          <circle cx="985" cy="376" r="4" fill="#d96b43" />
-          <circle cx="1047" cy="376" r="4" fill="#ffb347" className="twinkle-fast" />
-
-          <g transform="translate(801, 368)">
-            <path d="M0,0 L18,0 L18,28 Q18,38 28,38 Q34,38 34,44 Q34,50 24,50 L6,50 Q0,50 0,42 Z" fill="#d96b43" />
-            <rect x="-2" y="-2" width="22" height="9" rx="4" fill="#f5e6d3" />
+          <path
+            d="M766,364 Q848,392 930,364 Q1012,392 1094,364"
+            fill="none"
+            stroke="#2d4f3f"
+            strokeWidth="8"
+            strokeLinecap="round"
+            strokeDasharray="5 7"
+          />
+          <g filter="url(#warmGlow)">
+            <circle cx="792" cy="370" r="3" fill="#ffe494" className="twinkle-fast" />
+            <circle cx="834" cy="378" r="3" fill="#ffb347" className="twinkle-slow" />
+            <circle cx="880" cy="376" r="3" fill="#ffe494" className="twinkle-fast" />
+            <circle cx="930" cy="364" r="3.5" fill="#ffb347" className="twinkle-slow" />
+            <circle cx="980" cy="376" r="3" fill="#ffe494" className="twinkle-fast" />
+            <circle cx="1026" cy="378" r="3" fill="#ffb347" className="twinkle-slow" />
+            <circle cx="1068" cy="370" r="3" fill="#ffe494" className="twinkle-fast" />
           </g>
-          <g transform="translate(1039, 368)">
-            <path d="M0,0 L18,0 L18,28 Q18,38 28,38 Q34,38 34,44 Q34,50 24,50 L6,50 Q0,50 0,42 Z" fill="#2d4a3e" />
-            <rect x="-2" y="-2" width="22" height="9" rx="4" fill="#f5e6d3" />
+
+          {/* Three Detailed Knitted Christmas Stockings */}
+          {/* Stocking 1 (Berry Red & Cream Knit) */}
+          <g transform="translate(794, 368)">
+            <path d="M0,0 L19,0 L19,30 Q19,40 30,40 Q36,40 36,46 Q36,52 25,52 L6,52 Q0,52 0,44 Z" fill="#b84332" />
+            <line x1="2" y1="22" x2="17" y2="22" stroke="#f5e6d3" strokeWidth="2.5" strokeDasharray="3 2" />
+            <rect x="-2" y="-2" width="23" height="10" rx="4" fill="#f5e6d3" />
+          </g>
+          {/* Stocking 2 (Cream & Terracotta Fair-Isle) */}
+          <g transform="translate(866, 376)">
+            <path d="M0,0 L18,0 L18,27 Q18,36 27,36 Q33,36 33,42 Q33,48 23,48 L6,48 Q0,48 0,40 Z" fill="#e6d4bc" />
+            <line x1="2" y1="18" x2="16" y2="18" stroke="#d96b43" strokeWidth="3" />
+            <rect x="-2" y="-2" width="22" height="9" rx="4" fill="#b84332" />
+          </g>
+          {/* Stocking 3 (Pine Green & Gold Knit) */}
+          <g transform="translate(1038, 368)">
+            <path d="M0,0 L19,0 L19,30 Q19,40 30,40 Q36,40 36,46 Q36,52 25,52 L6,52 Q0,52 0,44 Z" fill="#2d4a3e" />
+            <line x1="2" y1="22" x2="17" y2="22" stroke="#ffb347" strokeWidth="2.5" strokeDasharray="3 2" />
+            <rect x="-2" y="-2" width="23" height="10" rx="4" fill="#f5e6d3" />
           </g>
 
-          {/* Cozy candles on mantel */}
-          <ellipse cx="801" cy="336" rx="10" ry="3.5" fill="#1c110d" opacity="0.4" />
-          <rect x="793" y="304" width="16" height="32" rx="3" fill="#f5e6d3" />
-          <ellipse cx="801" cy="304" rx="8" ry="2.5" fill="#fff6e8" />
-          <ellipse cx="801" cy="297" rx="3.5" ry="6" fill="#ffb347" className="twinkle-fast" />
+          {/* Detailed Dripping Candles & Cozy Mantel Decor */}
+          {/* Left Pillar Candles */}
+          <ellipse cx="798" cy="334" rx="12" ry="3.5" fill="#1c110d" opacity="0.45" />
+          <rect x="789" y="296" width="18" height="38" rx="3" fill="#f5e6d3" />
+          <path d="M792,296 L792,310 Q794,313 796,309 L796,296 Z" fill="#fff9f0" />
+          <ellipse cx="798" cy="296" rx="9" ry="2.5" fill="#fff6e8" />
+          <ellipse cx="798" cy="288" rx="4" ry="7" fill="#ffb347" filter="url(#warmGlow)" className="twinkle-fast" />
 
-          <ellipse cx="1059" cy="336" rx="9" ry="3" fill="#1c110d" opacity="0.4" />
-          <rect x="1052" y="310" width="14" height="26" rx="3" fill="#e8d2b8" />
-          <ellipse cx="1059" cy="310" rx="7" ry="2.2" fill="#f5e6d3" />
-          <ellipse cx="1059" cy="304" rx="3" ry="5.5" fill="#ffb347" className="twinkle-slow" />
+          <rect x="814" y="310" width="13" height="24" rx="2.5" fill="#e8d2b8" />
+          <ellipse cx="820.5" cy="303" rx="3" ry="5.5" fill="#ffb347" filter="url(#warmGlow)" className="twinkle-slow" />
+
+          {/* Right Candle + Tiny Wooden Reindeer Figurine */}
+          <ellipse cx="1044" cy="334" rx="10" ry="3" fill="#1c110d" opacity="0.45" />
+          <rect x="1037" y="304" width="14" height="30" rx="3" fill="#f5e6d3" />
+          <ellipse cx="1044" cy="297" rx="3.5" ry="6" fill="#ffb347" filter="url(#warmGlow)" className="twinkle-slow" />
+
+          {/* Tiny wooden reindeer silhouette on right mantel */}
+          <g transform="translate(1072, 316)" fill="#8c583a">
+            <rect x="0" y="8" width="16" height="7" rx="3" />
+            <line x1="2" y1="14" x2="2" y2="20" stroke="#8c583a" strokeWidth="2" />
+            <line x1="14" y1="14" x2="14" y2="20" stroke="#8c583a" strokeWidth="2" />
+            <path d="M13,9 L17,1 L21,2 L18,9 Z" />
+            <path d="M17,1 L15,-5 M17,1 L20,-4" stroke="#a66e4e" strokeWidth="1.2" />
+          </g>
 
           {hoveredZone === 'fireplace' && (
             <g transform="translate(930, 284)">
