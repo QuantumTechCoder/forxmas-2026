@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { WeatherMode } from '../audio/cozyAudio';
 import { WindowSnowCanvas } from './WindowSnowCanvas';
 import { RugFurCanvas } from './RugFurCanvas';
+import { SpruceWallCanvas } from './SpruceWallCanvas';
 
 interface CozyCabinSceneProps {
   weather: WeatherMode;
@@ -210,25 +211,34 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           </filter>
         </defs>
 
-        {/* ================= 3D ROOM ARCHITECTURE (TALLER HEIGHT) ================= */}
-        {/* Back wall */}
+        {/* ================= 3D ROOM ARCHITECTURE (DARK SPRUCE PLANK WALLS) ================= */}
+        {/* Back wall base */}
         <rect x="0" y="0" width="1440" height="610" fill="url(#wallGrad)" />
 
-        {/* Subtle warm ambient bounce on wall when fire is on */}
+        {/* Procedural realistic dark spruce plank wall */}
+        <foreignObject x="44" y="26" width="1396" height="504">
+          <SpruceWallCanvas />
+        </foreignObject>
+
+        {/* Subtle warm ambient firelight bounce across the dark spruce planks */}
         {fireOn && <rect x="420" y="60" width="950" height="550" fill="url(#wallFireWarmth)" pointerEvents="none" />}
 
-        {/* Left corner return wall for 3D cabin depth */}
-        <polygon points="0,0 44,26 44,610 0,665" fill="#17110f" />
-        <line x1="44" y1="26" x2="44" y2="610" stroke="#2c1f1b" strokeWidth="2.5" />
-
-        {/* Subtle vertical timber wall planks */}
-        <g stroke="#251a17" strokeWidth="2" opacity="0.55">
-          <line x1="160" y1="26" x2="160" y2="610" />
-          <line x1="560" y1="26" x2="560" y2="610" />
-          <line x1="740" y1="26" x2="740" y2="610" />
-          <line x1="1140" y1="26" x2="1140" y2="610" />
-          <line x1="1300" y1="26" x2="1300" y2="610" />
+        {/* Left corner return wall with matching perspective dark spruce plank seams */}
+        <polygon points="0,0 44,26 44,610 0,665" fill="#17100d" />
+        <g stroke="#0b0705" strokeWidth="2" opacity="0.85">
+          <line x1="0" y1="54" x2="44" y2="72" />
+          <line x1="0" y1="102" x2="44" y2="118" />
+          <line x1="0" y1="150" x2="44" y2="164" />
+          <line x1="0" y1="198" x2="44" y2="210" />
+          <line x1="0" y1="246" x2="44" y2="255" />
+          <line x1="0" y1="294" x2="44" y2="301" />
+          <line x1="0" y1="342" x2="44" y2="347" />
+          <line x1="0" y1="390" x2="44" y2="393" />
+          <line x1="0" y1="438" x2="44" y2="439" />
+          <line x1="0" y1="486" x2="44" y2="485" />
+          <line x1="0" y1="534" x2="44" y2="530" />
         </g>
+        <line x1="44" y1="26" x2="44" y2="610" stroke="#2c1f1b" strokeWidth="2.5" />
 
         {/* 3D Ceiling beam with underside bevel */}
         <rect x="0" y="0" width="1440" height="28" fill="#261a16" />

@@ -1,7 +1,7 @@
 ---
-title: "Show DEV: Forxé Cozy Cabin (Part 2) — Handcrafted River-Stone Fireplace & Realistic Christmas Tree"
+title: "Show DEV: Forxé Cozy Cabin (Part 2) — Dark Spruce Walls, River-Stone Fireplace & Realistic Christmas Tree"
 published: false
-description: "Part 2 of our zero-asset interactive Christmas web app: upgrading the desk Christmas tree, irregular river-stone arch fireplace, wrought-iron grate, and CRT firelight reflection."
+description: "Part 2 of our zero-asset interactive Christmas web app: upgrading to dark spruce plank walls, a layered-bough Christmas tree, irregular river-stone arch fireplace, wrought-iron grate, and CRT firelight reflection."
 tags: showdev, react, svg, webdev
 series: Forxé Cozy Cabin
 cover_image: "https://raw.githubusercontent.com/QuantumTechCoder/forxmas-2026/main/assets/covers/part2-cover.jpg"
@@ -44,7 +44,14 @@ The fireplace received a full masonry and hearth upgrade:
 
 ---
 
-### 3. Cozy Detail: Firelight Reflection on the CRT Monitor 🖥️
+### 3. Ultra-Realistic Dark Spruce Plank Walls (`SpruceWallCanvas.tsx`) 🪵
+To match the cozy cabin atmosphere, the flat backdrop was replaced with a procedural **dark spruce plank wall** rendered on `<canvas>`:
+- **11 Horizontal Spruce Courses** with varied natural wood tones, staggered vertical butt-joints, longitudinal wood-grain fibers, and dark spruce knots with concentric grain rings.
+- **Beveled Tongue-and-Groove Seams** and ambient occlusion along the ceiling beam, wall edges, and left corner return wall, catching the warm firelight bounce.
+
+---
+
+### 4. Cozy Detail: Firelight Reflection on the CRT Monitor 🖥️
 Look closely at the turned-off retro CRT monitor on the desk — when the fireplace is lit, its dark curved glass now catches a **subtle, flickering warm reflection of the flames** (and disappears instantly when you click the fireplace to extinguish the fire!).
 
 ![Heavy Blizzard & Cozy Mixer](https://raw.githubusercontent.com/QuantumTechCoder/forxmas-2026/main/assets/screenshots/part2-blizzard-mixer.png)
