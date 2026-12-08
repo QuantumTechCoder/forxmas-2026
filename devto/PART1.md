@@ -1,6 +1,6 @@
 ---
 title: "Show DEV: Building Forxé Cozy Cabin — A Zero-Asset Interactive Holiday Web App (Part 1)"
-published: true
+published: false
 description: "How I built an interactive 3D-perspective holiday cabin with procedural Web Audio soundscapes, a multi-layered fluffy cat-fur rug canvas, and zero external MP3 or PNG assets."
 tags: showdev, react, typescript, webdev
 series: Forxé Cozy Cabin
