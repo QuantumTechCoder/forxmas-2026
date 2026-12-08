@@ -8,11 +8,15 @@ series: Forxé Cozy Cabin
 
 # Show DEV: Building **Forxé Cozy Cabin** — A Zero-Asset Interactive Holiday Web App (PART 1) 🎄☕🔥
 
+> 🌐 **Try the Live Cabin:** **[https://forxmas-2026.pages.dev/](https://forxmas-2026.pages.dev/)**
+>
+> ⭐ **GitHub Repo:** **[QuantumTechCoder/forxmas-2026](https://github.com/QuantumTechCoder/forxmas-2026)** — *If you enjoy this project, please **drop a ⭐ Star on the repo**!*
+>
+> 📸 **Show Your Vibe:** Configure your own cozy cabin (blind open/closed, Gentle Flurries vs. Heavy Blizzard vs. Clear Starry Night, fireplace on/off, Cozy Mixer levels) and **drop a screenshot in the comments!**
+
 Have you ever wanted a cozy winter cabin you could keep open on a second monitor while coding — complete with a crackling fireplace, howling blizzard wind, a steaming mug of hot cocoa, and a lo-fi holiday music box — **without relying on a single external `.mp3` or `.png` file**?
 
 That's what **Forxé Cozy Cabin** is! Everything you see and hear is generated 100% in the browser using **React, TypeScript, Vite, inline SVG, HTML5 `<canvas>`, CSS animations, and the Web Audio API**.
-
-🔗 **GitHub Repository:** [QuantumTechCoder/forxmas-2026](https://github.com/QuantumTechCoder/forxmas-2026)
 
 ![Forxé Cozy Cabin Overview](https://raw.githubusercontent.com/QuantumTechCoder/forxmas-2026/main/assets/screenshots/cabin-overview.png)
 
