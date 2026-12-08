@@ -3,6 +3,7 @@ import type { WeatherMode } from '../audio/cozyAudio';
 import { WindowSnowCanvas } from './WindowSnowCanvas';
 import { RugFurCanvas } from './RugFurCanvas';
 import { SpruceWallCanvas } from './SpruceWallCanvas';
+import { FireCanvas } from './FireCanvas';
 
 interface CozyCabinSceneProps {
   weather: WeatherMode;
@@ -520,18 +521,12 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           <rect x="288" y="402" width="128" height="84" rx="8" fill="#8f8172" />
           {/* Dark turned-off glass screen */}
           <rect x="292" y="406" width="120" height="76" rx="6" fill="#13100f" />
-          {/* Subtle warm reflection of fireplace flames on the dark CRT glass */}
+          {/* Subtle warm volumetric firelight reflection on the dark CRT glass */}
           {fireOn && (
-            <g opacity="0.24" className="fire-pulse" pointerEvents="none">
-              <path
-                d="M362,480 C360,462 370,450 376,436 C382,450 390,444 392,432 C398,448 404,462 400,480 Z"
-                fill="#d96b43"
-                filter="url(#warmGlow)"
-              />
-              <path
-                d="M370,480 C370,468 376,458 382,448 C388,460 393,468 391,480 Z"
-                fill="#ffb347"
-              />
+            <g opacity="0.26" className="fire-pulse" pointerEvents="none" filter="url(#warmGlow)">
+              <ellipse cx="384" cy="466" rx="20" ry="18" fill="#d95328" />
+              <ellipse cx="384" cy="470" rx="11" ry="12" fill="#ffb347" />
+              <ellipse cx="384" cy="474" rx="5" ry="6" fill="#ffe599" />
             </g>
           )}
           {/* Curved glass highlight */}
@@ -1024,29 +1019,12 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
             )}
           </g>
 
-          {/* Realistic Multi-Tongue Animated SVG Flames */}
-          {fireOn && (
-            <g className="flames-group" filter="url(#warmGlow)">
-              <path
-                className="flame-outer"
-                d="M884,592 C878,554 894,524 904,492 C912,516 920,488 928,464 C938,492 946,512 954,484 C966,516 980,548 972,592 Z"
-                fill="#d44d28"
-              />
-              <path
-                className="flame-mid"
-                d="M896,592 C894,560 908,532 920,498 C928,522 938,504 944,486 C954,520 964,548 960,592 Z"
-                fill="#ff9e3d"
-              />
-              <path
-                className="flame-inner"
-                d="M910,592 C908,568 918,546 928,520 C938,546 950,566 946,592 Z"
-                fill="#ffe9a6"
-              />
-              <circle cx="912" cy="508" r="2.4" fill="#ffb347" className="ember-1" />
-              <circle cx="944" cy="518" r="2" fill="#ffe599" className="ember-2" />
-              <circle cx="928" cy="488" r="2.2" fill="#d96b43" className="ember-3" />
-            </g>
-          )}
+          {/* Real-Time Volumetric Blackbody Fire Canvas (behind the iron grate) */}
+          <g pointerEvents="none">
+            <foreignObject x="855" y="422" width="150" height="186">
+              <FireCanvas fireOn={fireOn} />
+            </foreignObject>
+          </g>
 
           {/* Wrought-Iron Fireplace Grate */}
           <g stroke="#1c1817" strokeWidth="3" strokeLinecap="round">

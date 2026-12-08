@@ -39,7 +39,7 @@ Instead of simple flat triangles, the miniature desk tree now features:
 The fireplace received a full masonry and hearth upgrade:
 - **Irregular River-Stone Masonry**: Replaced uniform rounded blocks with organic polygonal river stones in varied warm umber/slate tones set in deep mortar recesses, topped by a **curved voussoir stone arch** with a central keystone and warm firelight rim-glow.
 - **Wrought-Iron Fire Grate & Hearth Tools**: Added an iron grate cradling the logs inside the arched firebox, plus a matching iron tool stand (poker, shovel, brush) resting on the left of the stone hearth.
-- **Multi-Tongue Animated Flames**: Layered crimson-orange, warm amber, and bright incandescent-gold flame tongues with rising embers.
+- **Real-Time Volumetric Blackbody Fire (`FireCanvas.tsx`)**: Replaced flat SVG flame shapes with an HTML5 `<canvas>` particle & curl-turbulence simulation using additive (`lighter`) blending, a white-gold → amber → crimson blackbody temperature ramp, and rising glowing sparks licking behind the wrought-iron grate.
 - **Detailed Mantel Decor**: A heavy timber mantelpiece dressed with a lush pine garland, twinkling fairy lights, **three knitted Christmas stockings** (berry red, cream Fair-Isle, and pine green), dripping pillar candles, and a tiny wooden reindeer figurine!
 
 ---
