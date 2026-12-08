@@ -26,21 +26,20 @@ In **Part 2**, I overhauled the two main cozy focal points of the room — the *
 
 ## ✨ What's New in Part 2
 
-### 1. Realistic Layered-Bough Desk Christmas Tree 🎄
-Instead of simple flat triangles, the miniature desk tree now features:
-- **4 Multi-Layered Organic Pine Boughs**: Deep shadow-pine under-layers paired with jagged mid-pine needle clusters and warm amber-lit needle tips on the side facing the fireplace.
-- **Turned Wooden Pedestal Stand**: Replaces the plain pot with a sculpted wooden base and trunk.
-- **Draped Fairy-Light Wire & Glowing Bulbs**: Delicate dark-bronze wire weaving across the boughs with 16 twinkling warm-amber fairy lights.
-- **Glossy Clickable Glass Ornaments**: All 7 ornaments now feature subtle specular white highlight dots — click any ornament to hear a synthesized Christmas chime note!
+### 1. Realistic Procedural Pine-Needle Christmas Tree (`TreeCanvas.tsx`) 🎄
+Instead of simple flat polygons, the miniature desk tree is now rendered on `<canvas>` with **hundreds of individual layered pine needles** radiating along woody branches:
+- **11 Tiers of Organic Pine Boughs**: Deep pine shadow under-layers paired with mid-emerald needles and warm fireplace-lit golden-green tips.
+- **Turned Wooden Pedestal Stand & Trunk**: Hand-turned wood stand with realistic shading and soft desk contact shadow.
+- **Twinkling Fairy Lights & Glossy Ornaments**: 20 soft-bloom fairy lights plus 7 clickable glossy glass ornaments that switch palettes (**Classic**, **Candlelight**, **Sugarplum**)!
 
 ---
 
-### 2. Irregular River-Stone Arch Fireplace & Mantel 🔥
+### 2. 3D River-Stone Arch Fireplace, Woolen Stockings & Volumetric Fire 🔥
 The fireplace received a full masonry and hearth upgrade:
 - **3D River-Stone Masonry (`FireplaceStoneCanvas.tsx`)**: Procedural HTML5 `<canvas>` masonry with rounded organic river stones, sandy recessed mortar, mineral speckles, hairline stone cracks, 3D beveled stone lighting, and a **curved voussoir stone arch** with warm firelight rim-glow.
 - **Wrought-Iron Fire Grate & Hearth Tools**: Added an iron grate cradling the logs inside the arched firebox, plus a matching iron tool stand (poker, shovel, brush) resting on the left of the stone hearth.
-- **Real-Time Volumetric Blackbody Fire (`FireCanvas.tsx`)**: Replaced flat SVG flame shapes with an HTML5 `<canvas>` particle & curl-turbulence simulation using additive (`lighter`) blending, a white-gold → amber → crimson blackbody temperature ramp, and rising glowing sparks licking behind the wrought-iron grate.
-- **Detailed Mantel Decor**: A heavy timber mantelpiece dressed with a lush pine garland, twinkling fairy lights, **three knitted Christmas stockings** (berry red, cream Fair-Isle, and pine green), dripping pillar candles, and a tiny wooden reindeer figurine!
+- **Real-Time Volumetric Blackbody Fire (`FireCanvas.tsx`)**: An HTML5 `<canvas>` particle & curl-turbulence simulation using additive (`lighter`) blending, a white-gold → amber → crimson blackbody temperature ramp, and rising glowing sparks licking behind the wrought-iron grate.
+- **Chunky Woolen Cable-Knit Stockings & Mantel Decor**: Heavy timber mantelpiece dressed with pine garland, twinkling fairy lights, **three chunky woolen cable-knit Christmas stockings** (with ribbed cuffs, knit heels/toes, and Nordic Fair-Isle stitch bands), dripping pillar candles, and a tiny wooden reindeer figurine!
 
 ---
 
@@ -51,7 +50,18 @@ To match the cozy cabin atmosphere, the flat backdrop was replaced with a proced
 
 ---
 
-### 4. Smooth `"Loading your cabin..."` Pre-Render Screen ⏳
+### 4. Full-Screen 16:9 Cabin + Christmas Customization Pill 🎨
+- **Edge-to-Edge 16:9 Room**: Expanded the scene to `1800×1020` (`xMidYMid slice`) so the dark spruce plank walls and wall-to-wall cat-fur rug fill wide laptop & desktop screens cleanly without dark sidebars, paired with a taller wooden chair backrest.
+- **Customize Cabin (`CustomizePill.tsx`)**: A collapsible glassmorphic panel letting you customize **everything** with Christmas-themed presets:
+  - **Walls**: Spruce, Pinewood, Frosted Birch, Gingerbread
+  - **Cat-Fur Carpet**: Snow Cat, Evergreen, Santa Crimson, Frost Silver
+  - **Window Scene**: Alpine Pines, Santa's Sleigh, North Pole Village, Aurora Borealis
+  - **Time of Day**: Christmas Eve Midnight, Frosty Dawn, Winter Dusk, Golden Afternoon
+  - **Weather & Tree Lights**: Flurries / Blizzard / Clear Sky + Classic / Candlelight / Sugarplum
+
+![Customized Evergreen & Pinewood Cabin](https://raw.githubusercontent.com/QuantumTechCoder/forxmas-2026/main/assets/screenshots/part2-customized-cabin.png)
+
+### 5. Smooth `"Loading your cabin..."` Pre-Render Screen ⏳
 Because the procedural dark spruce plank walls (`SpruceWallCanvas`) and the 20,000+ fiber fluffy cat-fur rug (`RugFurCanvas`) are baked onto `<canvas>` on load, a cozy **"Loading your cabin..."** overlay waits until both canvases report ready before fading smoothly into the finished room.
 
 ![Heavy Blizzard & Cozy Mixer](https://raw.githubusercontent.com/QuantumTechCoder/forxmas-2026/main/assets/screenshots/part2-blizzard-mixer.png)

@@ -1,8 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import type { WeatherMode } from '../audio/cozyAudio';
+import type { RugTheme } from '../types/cabinThemes';
 
 interface RugFurCanvasProps {
   weather: WeatherMode;
+  rugTheme: RugTheme;
   onReady?: () => void;
 }
 
@@ -23,13 +25,94 @@ function createRng(seed: number) {
   };
 }
 
-export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) => {
+const RUG_PALETTES: Record<
+  RugTheme,
+  {
+    bg: [string, string, string];
+    moundHi: string;
+    moundLo: string;
+    shadow: string[];
+    mid: string[];
+    light: string[];
+    catA: [string[], string[]];
+    catB: [string[], string[]];
+  }
+> = {
+  snowCat: {
+    bg: ['#bfa990', '#cbb59c', '#b59d82'],
+    moundHi: 'rgba(250, 241, 229, 0.36)',
+    moundLo: 'rgba(112, 90, 68, 0.3)',
+    shadow: ['rgba(128, 105, 82, 0.35)', 'rgba(148, 124, 98, 0.38)', 'rgba(166, 141, 114, 0.4)'],
+    mid: ['rgba(222, 204, 181, 0.55)', 'rgba(234, 219, 198, 0.58)', 'rgba(210, 190, 166, 0.52)'],
+    light: ['rgba(250, 243, 233, 0.65)', 'rgba(244, 234, 219, 0.62)', 'rgba(255, 250, 244, 0.55)'],
+    catA: [
+      ['rgba(212, 108, 66, 0.78)', 'rgba(194, 91, 51, 0.78)', 'rgba(224, 128, 86, 0.72)'],
+      ['rgba(238, 152, 112, 0.75)', 'rgba(245, 178, 140, 0.68)'],
+    ],
+    catB: [
+      ['rgba(48, 82, 68, 0.8)', 'rgba(38, 66, 54, 0.82)', 'rgba(62, 102, 85, 0.74)'],
+      ['rgba(86, 128, 109, 0.72)', 'rgba(110, 150, 132, 0.65)'],
+    ],
+  },
+  evergreen: {
+    bg: ['#1d3028', '#263f35', '#172821'],
+    moundHi: 'rgba(84, 132, 108, 0.3)',
+    moundLo: 'rgba(12, 24, 18, 0.38)',
+    shadow: ['rgba(14, 28, 22, 0.45)', 'rgba(22, 42, 33, 0.45)', 'rgba(28, 52, 42, 0.42)'],
+    mid: ['rgba(45, 82, 66, 0.58)', 'rgba(56, 98, 79, 0.58)', 'rgba(38, 70, 56, 0.55)'],
+    light: ['rgba(94, 140, 118, 0.56)', 'rgba(118, 164, 140, 0.5)', 'rgba(78, 120, 100, 0.55)'],
+    catA: [
+      ['rgba(232, 172, 84, 0.82)', 'rgba(204, 138, 58, 0.82)', 'rgba(242, 194, 112, 0.76)'],
+      ['rgba(252, 218, 154, 0.78)', 'rgba(255, 232, 180, 0.7)'],
+    ],
+    catB: [
+      ['rgba(196, 74, 58, 0.82)', 'rgba(168, 56, 42, 0.82)', 'rgba(218, 98, 80, 0.75)'],
+      ['rgba(235, 132, 114, 0.75)', 'rgba(246, 162, 146, 0.68)'],
+    ],
+  },
+  crimson: {
+    bg: ['#4a1b18', '#5e2420', '#3d1513'],
+    moundHi: 'rgba(178, 84, 72, 0.3)',
+    moundLo: 'rgba(36, 10, 9, 0.4)',
+    shadow: ['rgba(42, 12, 10, 0.45)', 'rgba(64, 20, 18, 0.45)', 'rgba(78, 26, 22, 0.42)'],
+    mid: ['rgba(124, 46, 40, 0.58)', 'rgba(146, 56, 48, 0.58)', 'rgba(108, 38, 32, 0.55)'],
+    light: ['rgba(182, 84, 72, 0.55)', 'rgba(202, 106, 92, 0.48)', 'rgba(162, 68, 58, 0.52)'],
+    catA: [
+      ['rgba(240, 222, 198, 0.84)', 'rgba(222, 200, 174, 0.84)', 'rgba(250, 236, 216, 0.78)'],
+      ['rgba(255, 248, 236, 0.8)', 'rgba(245, 232, 212, 0.72)'],
+    ],
+    catB: [
+      ['rgba(54, 92, 74, 0.84)', 'rgba(42, 74, 58, 0.84)', 'rgba(68, 112, 90, 0.76)'],
+      ['rgba(96, 142, 120, 0.75)', 'rgba(122, 166, 144, 0.68)'],
+    ],
+  },
+  frostSilver: {
+    bg: ['#6c7885', '#7e8b99', '#5d6875'],
+    moundHi: 'rgba(224, 236, 248, 0.34)',
+    moundLo: 'rgba(54, 64, 76, 0.34)',
+    shadow: ['rgba(58, 68, 80, 0.42)', 'rgba(74, 86, 100, 0.42)', 'rgba(90, 102, 118, 0.42)'],
+    mid: ['rgba(146, 160, 176, 0.56)', 'rgba(164, 178, 194, 0.58)', 'rgba(132, 146, 162, 0.54)'],
+    light: ['rgba(218, 228, 240, 0.62)', 'rgba(234, 242, 250, 0.58)', 'rgba(202, 214, 228, 0.58)'],
+    catA: [
+      ['rgba(68, 92, 118, 0.82)', 'rgba(52, 74, 98, 0.82)', 'rgba(84, 110, 138, 0.75)'],
+      ['rgba(118, 144, 172, 0.75)', 'rgba(144, 168, 194, 0.68)'],
+    ],
+    catB: [
+      ['rgba(214, 152, 78, 0.82)', 'rgba(186, 124, 54, 0.82)', 'rgba(232, 176, 104, 0.76)'],
+      ['rgba(246, 206, 148, 0.76)', 'rgba(252, 222, 176, 0.7)'],
+    ],
+  },
+};
+
+export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, rugTheme, onReady }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const weatherRef = useRef<WeatherMode>(weather);
   const onReadyRef = useRef(onReady);
   onReadyRef.current = onReady;
   const baseCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const rootedFibersRef = useRef<RootedFiber[]>([]);
+  const lightPaletteRef = useRef<string[]>(RUG_PALETTES[rugTheme].light);
+  const forceRedrawRef = useRef(true);
 
   useEffect(() => {
     weatherRef.current = weather;
@@ -41,8 +124,11 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const W = canvas.width;
-    const H = canvas.height;
+    const W = canvas.width; // 1800
+    const H = canvas.height; // 410
+    const pal = RUG_PALETTES[rugTheme];
+    lightPaletteRef.current = pal.light;
+    forceRedrawRef.current = true;
 
     const off = document.createElement('canvas');
     off.width = W;
@@ -52,25 +138,20 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
 
     const rng = createRng(774199);
 
-    // 1. Warm creamy-taupe under-coat base
     const bg = octx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#bfa990');
-    bg.addColorStop(0.5, '#cbb59c');
-    bg.addColorStop(1, '#b59d82');
+    bg.addColorStop(0, pal.bg[0]);
+    bg.addColorStop(0.5, pal.bg[1]);
+    bg.addColorStop(1, pal.bg[2]);
     octx.fillStyle = bg;
     octx.fillRect(0, 0, W, H);
 
-    // 2. Soft, cloudy fur-pile depth patches (shadow crevices & bright fluffy mounds)
-    for (let i = 0; i < 2400; i++) {
+    for (let i = 0; i < 2800; i++) {
       const cx = rng() * W;
       const cy = rng() * H;
       const r = 18 + rng() * 52;
       const isHighlight = rng() > 0.46;
       const g = octx.createRadialGradient(cx, cy, 1, cx, cy, r);
-      g.addColorStop(
-        0,
-        isHighlight ? 'rgba(250, 241, 229, 0.36)' : 'rgba(112, 90, 68, 0.3)'
-      );
+      g.addColorStop(0, isHighlight ? pal.moundHi : pal.moundLo);
       g.addColorStop(1, 'rgba(0, 0, 0, 0)');
       octx.fillStyle = g;
       octx.beginPath();
@@ -78,7 +159,6 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
       octx.fill();
     }
 
-    // Helper: draw a natural organic fur lock made of fine, soft-alpha tapered fibers
     const drawFurLock = (
       target: CanvasRenderingContext2D,
       x: number,
@@ -87,8 +167,7 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
       len: number,
       spread: number,
       count: number,
-      palette: string[],
-      sway = 0
+      palette: string[]
     ) => {
       for (let i = 0; i < count; i++) {
         const frac = count === 1 ? 0 : i / (count - 1) - 0.5;
@@ -97,9 +176,9 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
         const sx = x + (rng() - 0.5) * 6;
         const sy = y + (rng() - 0.5) * 4;
         const bend = (rng() - 0.5) * 0.45;
-        const cx = sx + Math.cos(a + bend) * fLen * 0.55 + sway * 0.45;
+        const cx = sx + Math.cos(a + bend) * fLen * 0.55;
         const cy = sy + Math.sin(a + bend) * fLen * 0.55;
-        const ex = sx + Math.cos(a) * fLen + sway;
+        const ex = sx + Math.cos(a) * fLen;
         const ey = sy + Math.sin(a) * fLen;
 
         target.strokeStyle = palette[Math.floor(rng() * palette.length)];
@@ -112,47 +191,27 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
       }
     };
 
-    // 3. Dense overlapping fur layers (~6,500+ fine silky strands, zero gaps!)
-    const shadowFibers = [
-      'rgba(128, 105, 82, 0.35)',
-      'rgba(148, 124, 98, 0.38)',
-      'rgba(166, 141, 114, 0.4)',
-    ];
-    const midFibers = [
-      'rgba(222, 204, 181, 0.55)',
-      'rgba(234, 219, 198, 0.58)',
-      'rgba(210, 190, 166, 0.52)',
-    ];
-    const lightFibers = [
-      'rgba(250, 243, 233, 0.65)',
-      'rgba(244, 234, 219, 0.62)',
-      'rgba(255, 250, 244, 0.55)',
-    ];
-
-    // Pass A: Deep dense under-fur (tripled again)
-    for (let i = 0; i < 5850; i++) {
+    for (let i = 0; i < 7200; i++) {
       const x = rng() * W;
       const y = rng() * H;
       const depth = y / H;
       const angle = -Math.PI * 0.5 + (rng() - 0.5) * 2.4;
       const len = (16 + rng() * 18) * (0.72 + depth * 0.52);
-      drawFurLock(octx, x, y, angle, len, 0.7, 7, shadowFibers);
+      drawFurLock(octx, x, y, angle, len, 0.7, 7, pal.shadow);
     }
 
-    // Pass B: Lush mid-pile fur locks (tripled again)
-    for (let i = 0; i < 8550; i++) {
+    for (let i = 0; i < 10200; i++) {
       const x = rng() * W;
       const y = rng() * H;
       const depth = y / H;
       const clumpAngle =
         -Math.PI * 0.45 + Math.sin(x * 0.014) * 0.75 + Math.cos(y * 0.02) * 0.55 + (rng() - 0.5) * 0.9;
       const len = (17 + rng() * 20) * (0.7 + depth * 0.55);
-      drawFurLock(octx, x, y, clumpAngle, len, 0.58, 7, midFibers);
+      drawFurLock(octx, x, y, clumpAngle, len, 0.58, 7, pal.mid);
     }
 
-    // Pass C: Silky bright cream/ivory top highlights — roots stay anchored on base, tips gently flex in blizzard
     const rootedFibers: RootedFiber[] = [];
-    for (let i = 0; i < 6480; i++) {
+    for (let i = 0; i < 7600; i++) {
       const x = rng() * W;
       const y = rng() * H;
       const depth = y / H;
@@ -160,13 +219,12 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
         -Math.PI * 0.48 + Math.sin(x * 0.014) * 0.7 + Math.cos(y * 0.02) * 0.5 + (rng() - 0.5) * 0.8;
       const len = (15 + rng() * 18) * (0.72 + depth * 0.55);
       const nearCat =
-        (Math.abs(x - 175) < 50 && Math.abs(y - 310) < 42) ||
-        (Math.abs(x - 720) < 50 && Math.abs(y - 310) < 42) ||
-        (Math.abs(x - 1245) < 50 && Math.abs(y - 310) < 42);
+        (Math.abs(x - 320) < 50 && Math.abs(y - 310) < 42) ||
+        (Math.abs(x - 900) < 50 && Math.abs(y - 310) < 42) ||
+        (Math.abs(x - 1465) < 50 && Math.abs(y - 310) < 42);
       if (nearCat && i % 3 !== 0) continue;
 
       if (i % 3 === 0) {
-        // Anchored-root flexible fur lock (4 strands per lock, batched for 60fps)
         for (let s = 0; s < 4; s++) {
           const frac = s / 3 - 0.5;
           rootedFibers.push({
@@ -179,11 +237,10 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
           });
         }
       } else {
-        drawFurLock(octx, x, y, angle, len, 0.52, 6, lightFibers);
+        drawFurLock(octx, x, y, angle, len, 0.52, 6, pal.light);
       }
     }
 
-    // Pass D: Cute real-cat motifs & paws woven directly out of colored fur fibers
     const drawFurCat = (
       cx: number,
       cy: number,
@@ -213,7 +270,6 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
         return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
       };
 
-      // Dense colored fur for ears & chubby-cheeked head
       for (let i = 0; i < 420; i++) {
         const px = (rng() - 0.5) * 92;
         const py = (rng() - 0.5) * 76 - 4;
@@ -223,11 +279,10 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
         if (!inHead && !inLeftEar && !inRightEar) continue;
 
         const a = -Math.PI * 0.5 + (px / 45) * 0.45 + (rng() - 0.5) * 0.65;
-        const pal = rng() > 0.35 ? bodyPal : highlightPal;
-        drawFurLock(octx, px, py, a, 10 + rng() * 7, 0.55, 5, pal);
+        const p = rng() > 0.35 ? bodyPal : highlightPal;
+        drawFurLock(octx, px, py, a, 10 + rng() * 7, 0.55, 5, p);
       }
 
-      // Soft cream fur inner ears & cute fluffy muzzle cheeks
       const creamMuzzle = ['rgba(252, 245, 236, 0.78)', 'rgba(243, 230, 214, 0.75)'];
       for (let i = 0; i < 60; i++) {
         const px = (rng() - 0.5) * 26;
@@ -243,7 +298,6 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
         drawFurLock(octx, px, py, -Math.PI * 0.5 + side * 0.2, 5 + rng() * 4, 0.4, 3, nosePal);
       }
 
-      // Cute closed happy eyes (^ ^) made of fine dark-cocoa fur fibers
       [-14, 14].forEach((ex) => {
         for (let t = -5; t <= 5; t += 1.2) {
           const ey = -4 - Math.cos((t / 5) * (Math.PI * 0.5)) * 4.5;
@@ -251,14 +305,12 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
         }
       });
 
-      // Tiny cute furry nose
       for (let i = 0; i < 16; i++) {
         const nx = (rng() - 0.5) * 7;
         const ny = 2 + (rng() - 0.5) * 4;
         drawFurLock(octx, nx, ny, -Math.PI * 0.5, 4.2, 0.35, 3, nosePal);
       }
 
-      // Sweet :3 fur smile
       [-3.5, 3.5].forEach((mx) => {
         for (let t = -3; t <= 3; t += 1.2) {
           const my = 7.5 + Math.cos((t / 3) * (Math.PI * 0.5)) * 2.2;
@@ -266,7 +318,6 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
         }
       });
 
-      // Soft delicate whisker fur strands
       [-1, 1].forEach((side) => {
         [-1, 4].forEach((wy) => {
           drawFurLock(
@@ -285,16 +336,14 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
       octx.restore();
     };
 
-    const drawFurPaw = (cx: number, cy: number, pal: string[], hiPal: string[]) => {
-      // Main pad (larger and clearer)
+    const drawFurPaw = (cx: number, cy: number, palArr: string[], hiPal: string[]) => {
       for (let i = 0; i < 65; i++) {
         const px = cx + (rng() - 0.5) * 24;
         const py = cy + 6 + (rng() - 0.5) * 16;
         if (((px - cx) ** 2) / 144 + ((py - (cy + 6)) ** 2) / 64 <= 1) {
-          drawFurLock(octx, px, py, -Math.PI * 0.5 + (rng() - 0.5) * 0.55, 7 + rng() * 4, 0.45, 4, rng() > 0.3 ? pal : hiPal);
+          drawFurLock(octx, px, py, -Math.PI * 0.5 + (rng() - 0.5) * 0.55, 7 + rng() * 4, 0.45, 4, rng() > 0.3 ? palArr : hiPal);
         }
       }
-      // Distinct separated toe beans
       const toes = [
         [-14, -6],
         [-5, -11.5],
@@ -305,37 +354,28 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
         for (let i = 0; i < 20; i++) {
           const px = cx + tx + (rng() - 0.5) * 6;
           const py = cy + ty + (rng() - 0.5) * 5;
-          drawFurLock(octx, px, py, -Math.PI * 0.5 + (rng() - 0.5) * 0.45, 5, 0.35, 3, pal);
+          drawFurLock(octx, px, py, -Math.PI * 0.5 + (rng() - 0.5) * 0.45, 5, 0.35, 3, palArr);
         }
       });
     };
 
-    const gingerFur = ['rgba(212, 108, 66, 0.78)', 'rgba(194, 91, 51, 0.78)', 'rgba(224, 128, 86, 0.72)'];
-    const gingerHi = ['rgba(238, 152, 112, 0.75)', 'rgba(245, 178, 140, 0.68)'];
-    const pineFur = ['rgba(48, 82, 68, 0.8)', 'rgba(38, 66, 54, 0.82)', 'rgba(62, 102, 85, 0.74)'];
-    const pineHi = ['rgba(86, 128, 109, 0.72)', 'rgba(110, 150, 132, 0.65)'];
     const darkFur = ['rgba(44, 29, 22, 0.88)', 'rgba(62, 42, 32, 0.85)'];
     const roseNose = ['rgba(232, 134, 118, 0.85)', 'rgba(245, 168, 154, 0.8)'];
 
-    drawFurCat(175, 312, gingerFur, gingerHi, darkFur, roseNose, -0.06);
-    drawFurCat(720, 312, pineFur, pineHi, darkFur, roseNose, 0);
-    drawFurCat(1245, 312, gingerFur, gingerHi, darkFur, roseNose, 0.06);
+    drawFurCat(320, 312, pal.catA[0], pal.catA[1], darkFur, roseNose, -0.06);
+    drawFurCat(900, 312, pal.catB[0], pal.catB[1], darkFur, roseNose, 0);
+    drawFurCat(1465, 312, pal.catA[0], pal.catA[1], darkFur, roseNose, 0.06);
 
-    drawFurPaw(548, 318, gingerFur, gingerHi);
-    drawFurPaw(892, 318, pineFur, pineHi);
-    drawFurPaw(1082, 318, gingerFur, gingerHi);
+    drawFurPaw(690, 318, pal.catA[0], pal.catA[1]);
+    drawFurPaw(1085, 318, pal.catB[0], pal.catB[1]);
+    drawFurPaw(1275, 318, pal.catA[0], pal.catA[1]);
 
     baseCanvasRef.current = off;
     rootedFibersRef.current = rootedFibers;
 
-    const batchColors = [
-      'rgba(250, 243, 233, 0.65)',
-      'rgba(244, 234, 219, 0.62)',
-      'rgba(255, 250, 244, 0.56)',
-    ];
-
     const drawRootedFibers = (t: number, amp: number) => {
       const fibers = rootedFibersRef.current;
+      const batchColors = lightPaletteRef.current;
       ctx.lineWidth = 1.15;
       ctx.lineCap = 'round';
       for (let tone = 0; tone < 3; tone++) {
@@ -365,7 +405,8 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
       if (!base) return;
 
       if (mode !== 'blizzard') {
-        if (lastMode !== mode) {
+        if (lastMode !== mode || forceRedrawRef.current) {
+          forceRedrawRef.current = false;
           ctx.clearRect(0, 0, W, H);
           ctx.drawImage(base, 0, 0);
           drawRootedFibers(0, 0);
@@ -382,7 +423,7 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
         onReadyRef.current?.();
       }
       lastMode = mode;
-      // 10x slower, anchored-root 1cm (~13px) tip-only sway (zero sliding layers!)
+      forceRedrawRef.current = false;
       const t = now * 0.000012;
       ctx.clearRect(0, 0, W, H);
       ctx.drawImage(base, 0, 0);
@@ -393,12 +434,12 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) 
 
     frameId = requestAnimationFrame(render);
     return () => cancelAnimationFrame(frameId);
-  }, []);
+  }, [rugTheme]);
 
   return (
     <canvas
       ref={canvasRef}
-      width={1440}
+      width={1800}
       height={410}
       style={{
         width: '100%',

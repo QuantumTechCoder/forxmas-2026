@@ -1,15 +1,19 @@
 import React, { useState } from 'react';
 import type { WeatherMode } from '../audio/cozyAudio';
+import type { CabinCustomization, TreePaletteTheme } from '../types/cabinThemes';
 import { WindowSnowCanvas } from './WindowSnowCanvas';
 import { RugFurCanvas } from './RugFurCanvas';
 import { SpruceWallCanvas } from './SpruceWallCanvas';
 import { FireCanvas } from './FireCanvas';
 import { FireplaceStoneCanvas } from './FireplaceStoneCanvas';
+import { TreeCanvas } from './TreeCanvas';
 
 interface CozyCabinSceneProps {
-  weather: WeatherMode;
-  onCycleWeather: () => void;
+  customization: CabinCustomization;
   fireOn: boolean;
+  blindClosed: boolean;
+  onSetBlindClosed: (closed: boolean) => void;
+  onCycleWeather: () => void;
   onToggleFire: () => void;
   onMugClick: () => void;
   onOrnamentClick: (index: number) => void;
@@ -17,15 +21,21 @@ interface CozyCabinSceneProps {
   onRugReady?: () => void;
 }
 
-const ORNAMENTS = [
-  { cx: 560, cy: 396, color: '#ffb347', delay: '0s' },
-  { cx: 540, cy: 428, color: '#ff6b6b', delay: '0.4s' },
-  { cx: 578, cy: 434, color: '#7ec8a3', delay: '0.8s' },
-  { cx: 526, cy: 464, color: '#ffd166', delay: '0.2s' },
-  { cx: 558, cy: 460, color: '#d96b43', delay: '1.1s' },
-  { cx: 590, cy: 468, color: '#ffb347', delay: '0.6s' },
-  { cx: 544, cy: 492, color: '#ff8fa3', delay: '0.9s' },
+const ORNAMENT_POSITIONS = [
+  { cx: 560, cy: 396, delay: '0s' },
+  { cx: 540, cy: 428, delay: '0.4s' },
+  { cx: 578, cy: 434, delay: '0.8s' },
+  { cx: 526, cy: 464, delay: '0.2s' },
+  { cx: 558, cy: 460, delay: '1.1s' },
+  { cx: 590, cy: 468, delay: '0.6s' },
+  { cx: 544, cy: 492, delay: '0.9s' },
 ];
+
+const ORNAMENT_PALETTES: Record<TreePaletteTheme, string[]> = {
+  classic: ['#ffb347', '#d9483b', '#5bb88a', '#ffd166', '#d96b43', '#ffb347', '#e85d75'],
+  candlelight: ['#ffe28a', '#ffb347', '#fff2c2', '#ffd166', '#ffb347', '#ffe28a', '#ffd166'],
+  sugarplum: ['#9fd3ff', '#f2a7cf', '#e0f2ff', '#c9a7ff', '#f2a7cf', '#9fd3ff', '#ffd6eb'],
+};
 
 const WEATHER_LABELS: Record<WeatherMode, string> = {
   flurries: '❄️ Gentle Flurries',
@@ -41,25 +51,27 @@ const KEYBOARD_ROWS = [
 ];
 
 export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
-  weather,
-  onCycleWeather,
+  customization,
   fireOn,
+  blindClosed,
+  onSetBlindClosed,
+  onCycleWeather,
   onToggleFire,
   onMugClick,
   onOrnamentClick,
   onWallReady,
   onRugReady,
 }) => {
+  const { weather, wall, rug, windowScene, timeOfDay, treePalette } = customization;
   const [steamBoostKey, setSteamBoostKey] = useState(0);
   const [poppedOrnament, setPoppedOrnament] = useState<number | null>(null);
   const [hoveredZone, setHoveredZone] = useState<string | null>(null);
-  const [blindClosed, setBlindClosed] = useState(false);
 
   const handleWindowWheel = (e: React.WheelEvent) => {
     if (e.deltaY > 0) {
-      setBlindClosed(true);
+      onSetBlindClosed(true);
     } else if (e.deltaY < 0) {
-      setBlindClosed(false);
+      onSetBlindClosed(false);
     }
   };
 
@@ -81,10 +93,10 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
     <div className="cabin-stage">
       <svg
         className="cabin-svg"
-        viewBox="0 0 1440 1020"
-        preserveAspectRatio="xMidYMid meet"
+        viewBox="0 0 1800 1020"
+        preserveAspectRatio="xMidYMid slice"
         role="img"
-        aria-label="Forxé Cozy Cabin interactive 3D holiday room"
+        aria-label="Forxé Cozy Cabin interactive 3D Christmas room"
       >
         <defs>
           {/* Subtle organic surface grain */}
@@ -200,7 +212,7 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
 
           {/* Wall-to-wall floor rug clip path */}
           <clipPath id="floorRugClip">
-            <polygon points="44,610 1440,610 1440,1020 0,1020 0,665" />
+            <polygon points="44,610 1800,610 1800,1020 0,1020 0,665" />
           </clipPath>
 
           {/* Soft glow filter */}
@@ -217,19 +229,18 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           </filter>
         </defs>
 
-        {/* ================= 3D ROOM ARCHITECTURE (DARK SPRUCE PLANK WALLS) ================= */}
-        {/* Back wall base */}
-        <rect x="0" y="0" width="1440" height="610" fill="url(#wallGrad)" />
+        {/* ================= 3D ROOM ARCHITECTURE (FULL-WIDTH 16:9 WALLS) ================= */}
+        <rect x="0" y="0" width="1800" height="610" fill="url(#wallGrad)" />
 
-        {/* Procedural realistic dark spruce plank wall */}
-        <foreignObject x="44" y="26" width="1396" height="504">
-          <SpruceWallCanvas onReady={onWallReady} />
+        {/* Procedural realistic plank wall */}
+        <foreignObject x="44" y="26" width="1756" height="504">
+          <SpruceWallCanvas theme={wall} onReady={onWallReady} />
         </foreignObject>
 
-        {/* Subtle warm ambient firelight bounce across the dark spruce planks */}
-        {fireOn && <rect x="420" y="60" width="950" height="550" fill="url(#wallFireWarmth)" pointerEvents="none" />}
+        {/* Subtle warm ambient firelight bounce across the planks */}
+        {fireOn && <rect x="600" y="60" width="950" height="550" fill="url(#wallFireWarmth)" pointerEvents="none" />}
 
-        {/* Left corner return wall with matching perspective dark spruce plank seams */}
+        {/* Left corner return wall with matching perspective plank seams */}
         <polygon points="0,0 44,26 44,610 0,665" fill="#17100d" />
         <g stroke="#0b0705" strokeWidth="2" opacity="0.85">
           <line x1="0" y1="54" x2="44" y2="72" />
@@ -247,35 +258,34 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
         <line x1="44" y1="26" x2="44" y2="610" stroke="#2c1f1b" strokeWidth="2.5" />
 
         {/* 3D Ceiling beam with underside bevel */}
-        <rect x="0" y="0" width="1440" height="28" fill="#261a16" />
-        <polygon points="0,28 1440,28 1440,42 0,42" fill="#1b120f" />
-        <line x1="0" y1="28" x2="1440" y2="28" stroke="#3b2922" strokeWidth="1.5" />
+        <rect x="0" y="0" width="1800" height="28" fill="#261a16" />
+        <polygon points="0,28 1800,28 1800,42 0,42" fill="#1b120f" />
+        <line x1="0" y1="28" x2="1800" y2="28" stroke="#3b2922" strokeWidth="1.5" />
 
         {/* Cozy wainscoting & 3D baseboard */}
-        <rect x="44" y="530" width="1396" height="80" fill="#1f1512" />
-        <line x1="44" y1="530" x2="1440" y2="530" stroke="#382721" strokeWidth="3" />
-        <rect x="44" y="598" width="1396" height="12" fill="#2b1d18" />
-        <line x1="44" y1="610" x2="1440" y2="610" stroke="#110b09" strokeWidth="3" />
+        <rect x="44" y="530" width="1756" height="80" fill="#1f1512" />
+        <line x1="44" y1="530" x2="1800" y2="530" stroke="#382721" strokeWidth="3" />
+        <rect x="44" y="598" width="1756" height="12" fill="#2b1d18" />
+        <line x1="44" y1="610" x2="1800" y2="610" stroke="#110b09" strokeWidth="3" />
 
         {/* ================= WALL-TO-WALL FULL-FLOOR CAT-FUR & KNIT RUG ================= */}
-        <g aria-label="Wall-to-wall realistic fluffy cat-fur rug with hand-knit cat motifs">
-          {/* Realistic silky long-pile fluffy cat-fur canvas */}
+        <g aria-label="Wall-to-wall realistic fluffy cat-fur rug with colored-fur cat motifs">
           <g clipPath="url(#floorRugClip)">
-            <foreignObject x="0" y="610" width="1440" height="410">
-              <RugFurCanvas weather={weather} onReady={onRugReady} />
+            <foreignObject x="0" y="610" width="1800" height="410">
+              <RugFurCanvas weather={weather} rugTheme={rug} onReady={onRugReady} />
             </foreignObject>
           </g>
 
           {/* Subtle room perimeter pine-green & terracotta hand-knit border */}
           <polyline
-            points="16,1004 54,622 1424,622 1424,1004 16,1004"
+            points="16,1004 54,622 1784,622 1784,1004 16,1004"
             fill="none"
             stroke="#2d4a3e"
             strokeWidth="10"
             opacity="0.72"
           />
           <polyline
-            points="28,994 64,630 1412,630 1412,994 28,994"
+            points="28,994 64,630 1772,630 1772,994 28,994"
             fill="none"
             stroke="#d96b43"
             strokeWidth="3"
@@ -283,6 +293,9 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
             opacity="0.75"
           />
         </g>
+
+        {/* ================= CENTERED CABIN SCENE (1440px core inside 1800px) ================= */}
+        <g transform="translate(180, 0)">
 
         {/* ================= AMBIENT LIGHTS ON WALL-TO-WALL RUG ================= */}
         <polygon
@@ -330,7 +343,11 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           {/* Animated Canvas Snow & Starry Sky */}
           <g clipPath="url(#windowPaneClip)">
             <foreignObject x="211" y="92" width="278" height="274">
-              <WindowSnowCanvas weather={weather} />
+              <WindowSnowCanvas
+                weather={weather}
+                windowScene={windowScene}
+                timeOfDay={timeOfDay}
+              />
             </foreignObject>
             <polygon
               points="211,92 315,92 242,366 211,366"
@@ -662,94 +679,17 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           )}
         </g>
 
-        {/* ================= REALISTIC DESK CHRISTMAS TREE (LAYERED BOUGHS & FAIRY LIGHTS) ================= */}
+        {/* ================= REALISTIC DESK CHRISTMAS TREE (PROCEDURAL PINE NEEDLES) ================= */}
         <g
           onMouseEnter={() => setHoveredZone('tree')}
           onMouseLeave={() => setHoveredZone(null)}
         >
-          {/* Soft cast shadow on desk */}
-          <ellipse cx="564" cy="544" rx="46" ry="11" fill="#1b0f0b" opacity="0.58" />
-
-          {/* Turned wooden pot / pedestal base */}
-          <path d="M542,516 L547,540 Q560,545 573,540 L578,516 Z" fill="#5e3927" />
-          <ellipse cx="560" cy="516" rx="20" ry="5.5" fill="#784b34" />
-          <rect x="556" y="498" width="8" height="19" fill="#3d2418" />
-
-          {/* Layered organic pine boughs (back shadow layer -> mid pine -> warm fireplace-lit tips) */}
-          {/* Tier 1 (Bottom bough) */}
-          <path
-            d="M560,448 L540,474 L526,472 L512,494 L496,506 L516,512 L528,504 L542,516 L556,508 L568,517 L584,507 L598,514 L618,505 L604,492 L590,472 L576,475 Z"
-            fill="#162b20"
-          />
-          <path
-            d="M560,444 L544,468 L530,466 L516,488 L502,500 L520,505 L534,498 L546,508 L560,502 L574,509 L588,499 L602,506 L614,498 L600,484 L586,466 L574,469 Z"
-            fill="#234232"
-          />
-
-          {/* Tier 2 (Lower-mid bough) */}
-          <path
-            d="M560,418 L544,442 L532,440 L518,462 L506,474 L524,478 L536,470 L550,480 L562,472 L574,480 L588,470 L602,477 L612,468 L598,454 L584,438 L572,441 Z"
-            fill="#193024"
-          />
-          <path
-            d="M560,414 L546,438 L534,436 L522,456 L512,468 L528,472 L540,464 L552,473 L564,466 L576,473 L590,464 L604,469 L594,452 L582,436 L570,438 Z"
-            fill="#294c3a"
-          />
-
-          {/* Tier 3 (Upper-mid bough) */}
-          <path
-            d="M560,390 L546,412 L536,411 L524,432 L516,442 L532,446 L544,438 L556,446 L568,438 L580,445 L594,438 L604,440 L592,424 L580,410 L570,412 Z"
-            fill="#1f3b2c"
-          />
-          <path
-            d="M560,386 L548,408 L538,407 L528,426 L522,436 L536,440 L548,432 L558,440 L570,432 L582,439 L598,434 L588,420 L578,406 L568,408 Z"
-            fill="#315944"
-          />
-
-          {/* Tier 4 (Top crown bough) */}
-          <path
-            d="M560,352 L550,374 L542,375 L534,394 L528,406 L542,410 L552,403 L562,410 L574,403 L588,407 L582,390 L574,374 L566,375 Z"
-            fill="#39664e"
-          />
-          {/* Warm amber fireplace-lit needle tips on right side */}
-          <g fill="#5b7a4c" opacity="0.55" pointerEvents="none">
-            <polygon points="572,374 584,394 574,398" />
-            <polygon points="578,406 596,428 582,432" />
-            <polygon points="584,438 604,462 588,465" />
-            <polygon points="588,470 612,494 594,498" />
-          </g>
-
-          {/* Delicate draped warm fairy-light wire */}
-          <path
-            d="M548,384 Q560,394 574,388 M538,410 Q560,422 584,414 M528,440 Q560,454 594,444 M516,472 Q560,488 604,476 M508,500 Q560,514 612,500"
-            fill="none"
-            stroke="#3d2c1e"
-            strokeWidth="1.2"
-            opacity="0.7"
-          />
-
-          {/* Warm glowing fairy lights woven along the boughs */}
-          <g filter="url(#warmGlow)" pointerEvents="none">
-            <circle cx="554" cy="388" r="2.2" fill="#ffe494" className="twinkle-fast" />
-            <circle cx="569" cy="389" r="2.2" fill="#ffb347" className="twinkle-slow" />
-            <circle cx="545" cy="415" r="2.3" fill="#ffe494" className="twinkle-slow" />
-            <circle cx="562" cy="418" r="2.4" fill="#ffd166" className="twinkle-fast" />
-            <circle cx="578" cy="415" r="2.2" fill="#ffe494" className="twinkle-slow" />
-            <circle cx="534" cy="445" r="2.4" fill="#ffb347" className="twinkle-fast" />
-            <circle cx="554" cy="449" r="2.3" fill="#ffe494" className="twinkle-slow" />
-            <circle cx="574" cy="448" r="2.5" fill="#ffd166" className="twinkle-fast" />
-            <circle cx="589" cy="444" r="2.2" fill="#ffe494" className="twinkle-slow" />
-            <circle cx="522" cy="476" r="2.5" fill="#ffe494" className="twinkle-slow" />
-            <circle cx="546" cy="482" r="2.4" fill="#ffb347" className="twinkle-fast" />
-            <circle cx="570" cy="483" r="2.4" fill="#ffe494" className="twinkle-slow" />
-            <circle cx="596" cy="477" r="2.5" fill="#ffd166" className="twinkle-fast" />
-            <circle cx="535" cy="506" r="2.4" fill="#ffe494" className="twinkle-fast" />
-            <circle cx="564" cy="508" r="2.5" fill="#ffb347" className="twinkle-slow" />
-            <circle cx="592" cy="504" r="2.4" fill="#ffe494" className="twinkle-fast" />
-          </g>
+          <foreignObject x="475" y="330" width="170" height="230" pointerEvents="none">
+            <TreeCanvas palette={treePalette} />
+          </foreignObject>
 
           {/* Golden star topper */}
-          <g transform="translate(560, 346)" filter="url(#warmGlow)">
+          <g transform="translate(560, 356)" filter="url(#warmGlow)">
             <polygon
               points="0,-13 3.5,-4 13,-4 5.5,2 8.5,11 0,5.5 -8.5,11 -5.5,2 -13,-4 -3.5,-4"
               fill="#ffd166"
@@ -758,8 +698,9 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           </g>
 
           {/* Clickable glossy glass ornaments */}
-          {ORNAMENTS.map((orn, idx) => {
+          {ORNAMENT_POSITIONS.map((orn, idx) => {
             const isPopped = poppedOrnament === idx;
+            const color = ORNAMENT_PALETTES[treePalette][idx];
             return (
               <g
                 key={idx}
@@ -782,7 +723,7 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
                   cx={orn.cx}
                   cy={orn.cy}
                   r={isPopped ? 12 : 7}
-                  fill={orn.color}
+                  fill={color}
                   opacity={isPopped ? 0.58 : 0.25}
                   style={{ transition: 'r 0.2s ease, opacity 0.2s ease' }}
                 />
@@ -790,7 +731,7 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
                   cx={orn.cx}
                   cy={orn.cy}
                   r={isPopped ? 6.5 : 4.5}
-                  fill={orn.color}
+                  fill={color}
                   className="ornament-twinkle"
                   style={{ animationDelay: orn.delay, transition: 'r 0.2s ease' }}
                 />
@@ -859,25 +800,25 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           <line x1="425" y1="786" x2="410" y2="762" stroke="#452a1f" strokeWidth="5.5" strokeLinecap="round" />
           <line x1="298" y1="794" x2="426" y2="794" stroke="#482c20" strokeWidth="6" strokeLinecap="round" />
 
-          {/* Wooden Spindle Backrest on the VIEWER side (so the chair faces the PC!) */}
+          {/* Higher Wooden Spindle Backrest on the VIEWER side (facing the PC!) */}
           <g filter="url(#softShadow)">
-            {/* Left & right wooden stiles rising from the near edge of the seat */}
-            <rect x="292" y="630" width="12" height="88" rx="4" fill="#4c2f22" />
-            <rect x="420" y="630" width="12" height="88" rx="4" fill="#4c2f22" />
-            {/* Vertical wooden spindles (cushion peeks naturally behind them!) */}
-            <rect x="319" y="637" width="6.5" height="77" rx="3" fill="#5e3b2b" />
-            <rect x="339" y="635" width="6.5" height="79" rx="3" fill="#5e3b2b" />
-            <rect x="358.5" y="634" width="6.5" height="80" rx="3" fill="#5e3b2b" />
-            <rect x="378" y="635" width="6.5" height="79" rx="3" fill="#5e3b2b" />
-            <rect x="398" y="637" width="6.5" height="77" rx="3" fill="#5e3b2b" />
-            {/* Curved wooden crest rail (below desk edge so keyboard stays 100% visible) */}
+            {/* Left & right tall wooden stiles rising from the near edge of the seat */}
+            <rect x="292" y="586" width="12" height="132" rx="4" fill="#4c2f22" />
+            <rect x="420" y="586" width="12" height="132" rx="4" fill="#4c2f22" />
+            {/* Vertical wooden spindles */}
+            <rect x="319" y="593" width="6.5" height="121" rx="3" fill="#5e3b2b" />
+            <rect x="339" y="591" width="6.5" height="123" rx="3" fill="#5e3b2b" />
+            <rect x="358.5" y="590" width="6.5" height="124" rx="3" fill="#5e3b2b" />
+            <rect x="378" y="591" width="6.5" height="123" rx="3" fill="#5e3b2b" />
+            <rect x="398" y="593" width="6.5" height="121" rx="3" fill="#5e3b2b" />
+            {/* Curved wooden crest rail */}
             <path
-              d="M286,632 Q362,620 438,632 L436,645 Q362,634 288,645 Z"
+              d="M286,588 Q362,574 438,588 L436,602 Q362,589 288,602 Z"
               fill="#694332"
               stroke="#3b2319"
               strokeWidth="1.5"
             />
-            <path d="M288,632 Q362,621 436,632" fill="none" stroke="#855642" strokeWidth="1.8" opacity="0.7" />
+            <path d="M288,588 Q362,575 436,588" fill="none" stroke="#855642" strokeWidth="1.8" opacity="0.7" />
           </g>
         </g>
 
@@ -1026,24 +967,72 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
             <circle cx="1068" cy="370" r="3" fill="#ffe494" className="twinkle-fast" />
           </g>
 
-          {/* Three Detailed Knitted Christmas Stockings */}
-          {/* Stocking 1 (Berry Red & Cream Knit) */}
+          {/* Three Realistic Chunky Woolen Cable-Knit Christmas Stockings */}
+          {/* Stocking 1 (Berry Red Wool with Cream Ribbed Cuff & Toe/Heel) */}
           <g transform="translate(794, 368)">
-            <path d="M0,0 L19,0 L19,30 Q19,40 30,40 Q36,40 36,46 Q36,52 25,52 L6,52 Q0,52 0,44 Z" fill="#b84332" />
-            <line x1="2" y1="22" x2="17" y2="22" stroke="#f5e6d3" strokeWidth="2.5" strokeDasharray="3 2" />
-            <rect x="-2" y="-2" width="23" height="10" rx="4" fill="#f5e6d3" />
+            <path d="M2,-5 Q4,-10 7,-4" fill="none" stroke="#d9c6b0" strokeWidth="1.6" />
+            <path d="M0,0 L20,0 L20,30 Q20,40 31,40 Q38,40 38,47 Q38,54 26,54 L6,54 Q0,54 0,46 Z" fill="#a83b2c" />
+            {/* Knit heel & toe patches */}
+            <path d="M0,33 Q8,36 7,44 L0,44 Z" fill="#e6d4bc" opacity="0.88" />
+            <path d="M30,40 Q38,40 38,47 Q38,54 29,54 Z" fill="#e6d4bc" opacity="0.88" />
+            {/* Cable-knit vertical ribbing & Nordic band */}
+            <g stroke="#852a1e" strokeWidth="1.4" strokeDasharray="3 2" opacity="0.65">
+              <line x1="6" y1="10" x2="6" y2="38" />
+              <line x1="11" y1="10" x2="11" y2="42" />
+              <line x1="16" y1="10" x2="16" y2="38" />
+            </g>
+            <line x1="1" y1="20" x2="19" y2="20" stroke="#f5e6d3" strokeWidth="2.8" strokeDasharray="3 2" />
+            {/* Chunky ribbed wool cuff */}
+            <rect x="-2.5" y="-2" width="25" height="11" rx="4" fill="#efe2d3" stroke="#cbb6a0" strokeWidth="0.8" />
+            <g stroke="#cbb6a0" strokeWidth="1.2" opacity="0.75">
+              <line x1="2" y1="-1" x2="2" y2="8" />
+              <line x1="7" y1="-1" x2="7" y2="8" />
+              <line x1="12" y1="-1" x2="12" y2="8" />
+              <line x1="17" y1="-1" x2="17" y2="8" />
+            </g>
           </g>
-          {/* Stocking 2 (Cream & Terracotta Fair-Isle) */}
+
+          {/* Stocking 2 (Oatmeal Wool with Terracotta Fair-Isle Pattern) */}
           <g transform="translate(866, 376)">
-            <path d="M0,0 L18,0 L18,27 Q18,36 27,36 Q33,36 33,42 Q33,48 23,48 L6,48 Q0,48 0,40 Z" fill="#e6d4bc" />
-            <line x1="2" y1="18" x2="16" y2="18" stroke="#d96b43" strokeWidth="3" />
-            <rect x="-2" y="-2" width="22" height="9" rx="4" fill="#b84332" />
+            <path d="M2,-5 Q4,-10 7,-4" fill="none" stroke="#b84332" strokeWidth="1.6" />
+            <path d="M0,0 L19,0 L19,27 Q19,36 28,36 Q35,36 35,43 Q35,50 24,50 L6,50 Q0,50 0,42 Z" fill="#dfd0be" />
+            <path d="M0,30 Q7,33 6,41 L0,41 Z" fill="#b84332" opacity="0.85" />
+            <path d="M27,36 Q35,36 35,43 Q35,50 26,50 Z" fill="#b84332" opacity="0.85" />
+            <g stroke="#bfa990" strokeWidth="1.3" strokeDasharray="3 2" opacity="0.7">
+              <line x1="5" y1="10" x2="5" y2="35" />
+              <line x1="10" y1="10" x2="10" y2="38" />
+              <line x1="15" y1="10" x2="15" y2="35" />
+            </g>
+            <line x1="1" y1="17" x2="18" y2="17" stroke="#2d4a3e" strokeWidth="2.4" strokeDasharray="2 2" />
+            <line x1="1" y1="22" x2="18" y2="22" stroke="#d96b43" strokeWidth="2.4" strokeDasharray="3 2" />
+            <rect x="-2.5" y="-2" width="24" height="10" rx="4" fill="#a83b2c" stroke="#7d271b" strokeWidth="0.8" />
+            <g stroke="#7d271b" strokeWidth="1.2" opacity="0.65">
+              <line x1="2" y1="-1" x2="2" y2="7" />
+              <line x1="7" y1="-1" x2="7" y2="7" />
+              <line x1="12" y1="-1" x2="12" y2="7" />
+              <line x1="17" y1="-1" x2="17" y2="7" />
+            </g>
           </g>
-          {/* Stocking 3 (Pine Green & Gold Knit) */}
+
+          {/* Stocking 3 (Pine Green Wool with Gold & Cream Knit) */}
           <g transform="translate(1038, 368)">
-            <path d="M0,0 L19,0 L19,30 Q19,40 30,40 Q36,40 36,46 Q36,52 25,52 L6,52 Q0,52 0,44 Z" fill="#2d4a3e" />
-            <line x1="2" y1="22" x2="17" y2="22" stroke="#ffb347" strokeWidth="2.5" strokeDasharray="3 2" />
-            <rect x="-2" y="-2" width="23" height="10" rx="4" fill="#f5e6d3" />
+            <path d="M2,-5 Q4,-10 7,-4" fill="none" stroke="#d9c6b0" strokeWidth="1.6" />
+            <path d="M0,0 L20,0 L20,30 Q20,40 31,40 Q38,40 38,47 Q38,54 26,54 L6,54 Q0,54 0,46 Z" fill="#274237" />
+            <path d="M0,33 Q8,36 7,44 L0,44 Z" fill="#e6d4bc" opacity="0.88" />
+            <path d="M30,40 Q38,40 38,47 Q38,54 29,54 Z" fill="#e6d4bc" opacity="0.88" />
+            <g stroke="#1a2e26" strokeWidth="1.4" strokeDasharray="3 2" opacity="0.68">
+              <line x1="6" y1="10" x2="6" y2="38" />
+              <line x1="11" y1="10" x2="11" y2="42" />
+              <line x1="16" y1="10" x2="16" y2="38" />
+            </g>
+            <line x1="1" y1="20" x2="19" y2="20" stroke="#ffb347" strokeWidth="2.8" strokeDasharray="3 2" />
+            <rect x="-2.5" y="-2" width="25" height="11" rx="4" fill="#efe2d3" stroke="#cbb6a0" strokeWidth="0.8" />
+            <g stroke="#cbb6a0" strokeWidth="1.2" opacity="0.75">
+              <line x1="2" y1="-1" x2="2" y2="8" />
+              <line x1="7" y1="-1" x2="7" y2="8" />
+              <line x1="12" y1="-1" x2="12" y2="8" />
+              <line x1="17" y1="-1" x2="17" y2="8" />
+            </g>
           </g>
 
           {/* Detailed Dripping Candles & Cozy Mantel Decor */}
@@ -1092,6 +1081,7 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
         {/* ================= PLACEHOLDER ZONES (RIGHT WALL & RIGHT RUG) ================= */}
         <g aria-label="Empty wall space on right for future wall calendar" />
         <g aria-label="Open rug space on right for future gift box" />
+        </g>
       </svg>
     </div>
   );

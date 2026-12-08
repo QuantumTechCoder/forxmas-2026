@@ -1,14 +1,17 @@
 import { useState, useCallback, useEffect } from 'react';
 import { CozyCabinScene } from './components/CozyCabinScene';
 import { SoundMixerPill, type ChannelState } from './components/SoundMixerPill';
+import { CustomizePill } from './components/CustomizePill';
 import { cozyAudio, type SoundChannelId, type WeatherMode } from './audio/cozyAudio';
+import { DEFAULT_CUSTOMIZATION, type CabinCustomization } from './types/cabinThemes';
 import './App.css';
 
 const WEATHER_ORDER: WeatherMode[] = ['flurries', 'blizzard', 'clear'];
 
 export function App() {
-  const [weather, setWeather] = useState<WeatherMode>('flurries');
+  const [customization, setCustomization] = useState<CabinCustomization>(DEFAULT_CUSTOMIZATION);
   const [fireOn, setFireOn] = useState(true);
+  const [blindClosed, setBlindClosed] = useState(false);
   const [audioStarted, setAudioStarted] = useState(false);
   const [wallReady, setWallReady] = useState(false);
   const [rugReady, setRugReady] = useState(false);
@@ -64,12 +67,26 @@ export function App() {
 
   const handleCycleWeather = useCallback(async () => {
     await ensureAudio();
-    setWeather((prev) => {
-      const next = WEATHER_ORDER[(WEATHER_ORDER.indexOf(prev) + 1) % WEATHER_ORDER.length];
+    setCustomization((prev) => {
+      const next = WEATHER_ORDER[(WEATHER_ORDER.indexOf(prev.weather) + 1) % WEATHER_ORDER.length];
       cozyAudio.setWeatherMode(next);
-      return next;
+      return { ...prev, weather: next };
     });
   }, [ensureAudio]);
+
+  const handleCustomizationChange = useCallback(
+    async (patch: Partial<CabinCustomization>) => {
+      await ensureAudio();
+      setCustomization((prev) => {
+        const next = { ...prev, ...patch };
+        if (patch.weather) {
+          cozyAudio.setWeatherMode(patch.weather);
+        }
+        return next;
+      });
+    },
+    [ensureAudio]
+  );
 
   const handleToggleFire = useCallback(async () => {
     await ensureAudio();
@@ -121,17 +138,30 @@ export function App() {
 
   return (
     <main className="cabin-app">
-      {/* Subtle Top-Left Cabin Title */}
-      <header className="cabin-brand" aria-label="Forxé Cozy Cabin">
-        <span className="brand-dot" aria-hidden="true" />
-        <h1 className="brand-title">Forxé Cozy Cabin</h1>
-      </header>
+      {/* Subtle Top-Left Cabin Title + Customize Pill */}
+      <div className="top-left-hud">
+        <header className="cabin-brand" aria-label="Forxé Cozy Cabin">
+          <span className="brand-dot" aria-hidden="true" />
+          <h1 className="brand-title">Forxé Cozy Cabin</h1>
+        </header>
+
+        <CustomizePill
+          value={customization}
+          fireOn={fireOn}
+          blindClosed={blindClosed}
+          onChange={handleCustomizationChange}
+          onToggleFire={handleToggleFire}
+          onToggleBlind={() => setBlindClosed((v) => !v)}
+        />
+      </div>
 
       {/* Centerpiece Layered SVG Room */}
       <CozyCabinScene
-        weather={weather}
-        onCycleWeather={handleCycleWeather}
+        customization={customization}
         fireOn={fireOn}
+        blindClosed={blindClosed}
+        onSetBlindClosed={setBlindClosed}
+        onCycleWeather={handleCycleWeather}
         onToggleFire={handleToggleFire}
         onMugClick={handleMugClick}
         onOrnamentClick={handleOrnamentClick}
