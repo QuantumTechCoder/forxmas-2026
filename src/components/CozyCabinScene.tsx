@@ -4,6 +4,7 @@ import { WindowSnowCanvas } from './WindowSnowCanvas';
 import { RugFurCanvas } from './RugFurCanvas';
 import { SpruceWallCanvas } from './SpruceWallCanvas';
 import { FireCanvas } from './FireCanvas';
+import { FireplaceStoneCanvas } from './FireplaceStoneCanvas';
 
 interface CozyCabinSceneProps {
   weather: WeatherMode;
@@ -899,72 +900,9 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           {/* Ambient shadow behind fireplace */}
           <rect x="762" y="346" width="342" height="274" rx="8" fill="#0b0706" opacity="0.6" />
 
-          {/* Chimney breast mortar bed */}
-          <rect x="816" y="42" width="228" height="294" fill="#1e1512" />
-          {/* Irregular natural river-stone chimney masonry */}
-          <g stroke="#140e0c" strokeWidth="2.2" strokeLinejoin="round">
-            <polygon points="822,48 886,46 894,76 820,80" fill="#463730" />
-            <polygon points="898,46 972,48 968,82 896,78" fill="#3a2d27" />
-            <polygon points="976,48 1038,46 1038,84 972,82" fill="#4f3e36" />
-
-            <polygon points="820,84 868,82 874,116 820,120" fill="#382b26" />
-            <polygon points="878,82 946,84 954,122 876,118" fill="#514038" />
-            <polygon points="958,84 1038,86 1036,124 956,122" fill="#41332c" />
-
-            <polygon points="820,124 904,122 908,162 820,160" fill="#4c3c34" />
-            <polygon points="912,124 982,126 976,164 910,162" fill="#392c27" />
-            <polygon points="986,126 1038,128 1038,166 980,164" fill="#524139" />
-
-            <polygon points="820,164 872,166 878,204 820,206" fill="#3c2f29" />
-            <polygon points="882,166 958,166 952,208 880,204" fill="#493932" />
-            <polygon points="962,168 1038,168 1038,208 956,208" fill="#372b25" />
-
-            <polygon points="820,210 912,208 908,248 820,250" fill="#524138" />
-            <polygon points="916,210 988,212 982,252 912,248" fill="#41322c" />
-            <polygon points="992,212 1038,212 1038,252 986,252" fill="#4b3b34" />
-
-            <polygon points="820,254 886,252 892,292 820,294" fill="#3c2f29" />
-            <polygon points="896,254 970,254 964,294 894,292" fill="#4f3e36" />
-            <polygon points="974,256 1038,256 1038,294 968,294" fill="#382c26" />
-
-            <polygon points="820,298 928,296 924,332 820,332" fill="#473831" />
-            <polygon points="932,298 1038,298 1038,332 928,332" fill="#3d302a" />
-          </g>
-
-          {/* Main fireplace stone body mortar */}
-          <rect x="770" y="354" width="320" height="258" rx="6" fill="#1b1310" filter="url(#softShadow)" />
-
-          {/* Irregular River-Stone Pillars & Arched Surround */}
-          <g stroke="#120c0a" strokeWidth="2.2" strokeLinejoin="round">
-            {/* Left river-stone column */}
-            <polygon points="776,368 838,370 842,410 774,412" fill="#4a3a33" />
-            <polygon points="774,416 844,414 840,458 776,462" fill="#3a2e28" />
-            <polygon points="776,466 842,462 846,508 774,510" fill="#524038" />
-            <polygon points="774,514 844,512 840,560 776,562" fill="#41332c" />
-            <polygon points="776,566 844,564 846,608 774,608" fill="#382b26" />
-
-            {/* Right river-stone column */}
-            <polygon points="1022,370 1084,368 1086,412 1018,410" fill="#483932" />
-            <polygon points="1016,414 1086,416 1084,462 1020,458" fill="#3d302a" />
-            <polygon points="1018,462 1084,466 1086,510 1014,508" fill="#514038" />
-            <polygon points="1016,512 1086,514 1084,562 1020,560" fill="#3f312b" />
-            <polygon points="1016,564 1084,566 1086,608 1014,608" fill="#362a25" />
-
-            {/* Upper corner stones */}
-            <polygon points="842,370 896,368 892,406 844,412" fill="#3e312b" />
-            <polygon points="964,368 1018,370 1016,412 968,406" fill="#4c3c34" />
-
-            {/* Arched voussoir stones + keystone over firebox */}
-            <polygon points="844,414 876,396 888,426 854,442" fill="#54423a" />
-            <polygon points="878,394 912,384 916,418 890,424" fill="#463730" />
-            <polygon points="914,382 946,382 944,418 916,418" fill="#5b473e" />
-            <polygon points="948,384 982,394 970,424 944,418" fill="#463730" />
-            <polygon points="984,396 1016,414 1006,442 972,426" fill="#524038" />
-          </g>
-
-          {/* 3D Recessed Arched Firebox */}
+          {/* 3D Recessed Arched Firebox (sits behind the FireplaceStoneCanvas arch cutout) */}
           <path
-            d="M848,608 L848,452 Q848,414 930,414 Q1012,414 1012,452 L1012,608 Z"
+            d="M844,610 L844,450 Q844,410 930,410 Q1016,410 1016,450 L1016,610 Z"
             fill="#0e0908"
           />
           {/* Inner recessed brick/stone walls */}
@@ -979,6 +917,13 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           </g>
           {/* Firebox ash floor */}
           <polygon points="872,584 988,584 1012,608 848,608" fill="#211613" />
+
+          {/* Procedural 3D River-Stone Masonry & Voussoir Arch Canvas */}
+          <g filter="url(#softShadow)">
+            <foreignObject x="768" y="42" width="324" height="570">
+              <FireplaceStoneCanvas />
+            </foreignObject>
+          </g>
 
           {/* Warm firelight glow inside firebox & rim-lit arch stones */}
           {fireOn && (
