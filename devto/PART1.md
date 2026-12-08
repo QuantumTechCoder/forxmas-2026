@@ -4,6 +4,7 @@ published: true
 description: "How I built an interactive 3D-perspective holiday cabin with procedural Web Audio soundscapes, a multi-layered fluffy cat-fur rug canvas, and zero external MP3 or PNG assets."
 tags: showdev, react, typescript, webdev
 series: Forxé Cozy Cabin
+cover_image: "https://raw.githubusercontent.com/QuantumTechCoder/forxmas-2026/main/assets/covers/part1-cover.jpg"
 ---
 
 # Show DEV: Building **Forxé Cozy Cabin** — A Zero-Asset Interactive Holiday Web App (PART 1) 🎄☕🔥
@@ -64,9 +65,9 @@ Using `<foreignObject>` with SVG `<clipPath>` lets HTML5 `<canvas>` scale 1:1 wi
 
 ## 🔮 Coming in Future Parts (Placeholder Zones)
 If you look closely at the room, there are three clean spots waiting for upcoming parts:
-- Empty wall space on the right for an interactive **wall calendar**
+- Empty wall space on the right for an interactive **wall c\^\^\^\^er**(not revealing to you right now😼)
 - The **turned-off retro CRT monitor** sitting on the desk
-- Open rug space on the right for a **holiday gift box**
+- Open rug space on the right for a **mystery thing..?!**
 
 ---
 
