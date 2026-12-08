@@ -10,6 +10,25 @@ export function App() {
   const [weather, setWeather] = useState<WeatherMode>('flurries');
   const [fireOn, setFireOn] = useState(true);
   const [audioStarted, setAudioStarted] = useState(false);
+  const [wallReady, setWallReady] = useState(false);
+  const [rugReady, setRugReady] = useState(false);
+  const [loadingHidden, setLoadingHidden] = useState(false);
+
+  const cabinReady = wallReady && rugReady;
+
+  useEffect(() => {
+    const fallback = window.setTimeout(() => {
+      setWallReady(true);
+      setRugReady(true);
+    }, 1800);
+    return () => clearTimeout(fallback);
+  }, []);
+
+  useEffect(() => {
+    if (!cabinReady) return;
+    const t = window.setTimeout(() => setLoadingHidden(true), 460);
+    return () => clearTimeout(t);
+  }, [cabinReady]);
 
   const [channels, setChannels] = useState<Record<SoundChannelId, ChannelState>>({
     fireplace: { volume: 0.2, muted: false },
@@ -116,7 +135,27 @@ export function App() {
         onToggleFire={handleToggleFire}
         onMugClick={handleMugClick}
         onOrnamentClick={handleOrnamentClick}
+        onWallReady={() => setWallReady(true)}
+        onRugReady={() => setRugReady(true)}
       />
+
+      {/* Cozy Loading Screen while Spruce Walls & Fur Rug bake */}
+      {!loadingHidden && (
+        <div
+          className={`cabin-loader ${cabinReady ? 'is-ready' : ''}`}
+          role="status"
+          aria-live="polite"
+          aria-label="Loading your cabin"
+        >
+          <div className="loader-card">
+            <span className="loader-flame" aria-hidden="true">🔥</span>
+            <p className="loader-text">Loading your cabin...</p>
+            <div className="loader-bar">
+              <div className="loader-bar-fill" />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Top-Right Glassmorphism Sound Mixer Pill */}
       <SoundMixerPill

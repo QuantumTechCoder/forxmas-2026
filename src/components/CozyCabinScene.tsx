@@ -11,6 +11,8 @@ interface CozyCabinSceneProps {
   onToggleFire: () => void;
   onMugClick: () => void;
   onOrnamentClick: (index: number) => void;
+  onWallReady?: () => void;
+  onRugReady?: () => void;
 }
 
 const ORNAMENTS = [
@@ -43,6 +45,8 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
   onToggleFire,
   onMugClick,
   onOrnamentClick,
+  onWallReady,
+  onRugReady,
 }) => {
   const [steamBoostKey, setSteamBoostKey] = useState(0);
   const [poppedOrnament, setPoppedOrnament] = useState<number | null>(null);
@@ -217,7 +221,7 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
 
         {/* Procedural realistic dark spruce plank wall */}
         <foreignObject x="44" y="26" width="1396" height="504">
-          <SpruceWallCanvas />
+          <SpruceWallCanvas onReady={onWallReady} />
         </foreignObject>
 
         {/* Subtle warm ambient firelight bounce across the dark spruce planks */}
@@ -256,7 +260,7 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           {/* Realistic silky long-pile fluffy cat-fur canvas */}
           <g clipPath="url(#floorRugClip)">
             <foreignObject x="0" y="610" width="1440" height="410">
-              <RugFurCanvas weather={weather} />
+              <RugFurCanvas weather={weather} onReady={onRugReady} />
             </foreignObject>
           </g>
 

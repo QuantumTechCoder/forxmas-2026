@@ -8,8 +8,14 @@ function createRng(seed: number) {
   };
 }
 
-export const SpruceWallCanvas: React.FC = () => {
+interface SpruceWallCanvasProps {
+  onReady?: () => void;
+}
+
+export const SpruceWallCanvas: React.FC<SpruceWallCanvasProps> = ({ onReady }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -169,6 +175,10 @@ export const SpruceWallCanvas: React.FC = () => {
     rightAO.addColorStop(1, 'rgba(7, 4, 3, 0.52)');
     ctx.fillStyle = rightAO;
     ctx.fillRect(W - 90, 0, 90, H);
+
+    requestAnimationFrame(() => {
+      onReadyRef.current?.();
+    });
   }, []);
 
   return (

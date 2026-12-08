@@ -3,6 +3,7 @@ import type { WeatherMode } from '../audio/cozyAudio';
 
 interface RugFurCanvasProps {
   weather: WeatherMode;
+  onReady?: () => void;
 }
 
 interface RootedFiber {
@@ -22,9 +23,11 @@ function createRng(seed: number) {
   };
 }
 
-export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather }) => {
+export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, onReady }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const weatherRef = useRef<WeatherMode>(weather);
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
   const baseCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const rootedFibersRef = useRef<RootedFiber[]>([]);
 
@@ -366,12 +369,18 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather }) => {
           ctx.clearRect(0, 0, W, H);
           ctx.drawImage(base, 0, 0);
           drawRootedFibers(0, 0);
+          if (lastMode === null) {
+            onReadyRef.current?.();
+          }
           lastMode = mode;
         }
         frameId = requestAnimationFrame(render);
         return;
       }
 
+      if (lastMode === null) {
+        onReadyRef.current?.();
+      }
       lastMode = mode;
       // 10x slower, anchored-root 1cm (~13px) tip-only sway (zero sliding layers!)
       const t = now * 0.000012;

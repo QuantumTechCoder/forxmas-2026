@@ -54,6 +54,9 @@ To match the cozy cabin atmosphere, the flat backdrop was replaced with a proced
 ### 4. Cozy Detail: Firelight Reflection on the CRT Monitor 🖥️
 Look closely at the turned-off retro CRT monitor on the desk — when the fireplace is lit, its dark curved glass now catches a **subtle, flickering warm reflection of the flames** (and disappears instantly when you click the fireplace to extinguish the fire!).
 
+### 5. Smooth `"Loading your cabin..."` Pre-Render Screen ⏳
+Because the procedural dark spruce plank walls (`SpruceWallCanvas`) and the 20,000+ fiber fluffy cat-fur rug (`RugFurCanvas`) are baked onto `<canvas>` on load, a cozy **"Loading your cabin..."** overlay waits until both canvases report ready before fading smoothly into the finished room.
+
 ![Heavy Blizzard & Cozy Mixer](https://raw.githubusercontent.com/QuantumTechCoder/forxmas-2026/main/assets/screenshots/part2-blizzard-mixer.png)
 
 ---
