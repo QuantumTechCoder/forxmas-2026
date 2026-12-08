@@ -49,18 +49,18 @@ export const FireCanvas: React.FC<FireCanvasProps> = ({ fireOn }) => {
     let frameId = 0;
 
     const spawnFlame = (spreadX: number) => {
-      // Concentrate hotter core near center, wider base along logs
+      // Concentrate hotter core near center, wider thick base along logs
       const bias = (Math.random() + Math.random()) * 0.5 - 0.5;
       const x = W * 0.5 + bias * spreadX;
-      const y = H * 0.88 + (Math.random() - 0.5) * 10;
+      const y = H * 0.89 + (Math.random() - 0.5) * 12;
       flames.push({
         x,
         y,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: -(1.35 + Math.random() * 1.45),
-        radius: 13 + Math.random() * 16,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: -(1.45 + Math.random() * 1.55),
+        radius: 18 + Math.random() * 20,
         life: 0,
-        maxLife: 28 + Math.random() * 26,
+        maxLife: 34 + Math.random() * 28,
         seed: Math.random() * Math.PI * 2,
       });
     };
@@ -89,23 +89,23 @@ export const FireCanvas: React.FC<FireCanvasProps> = ({ fireOn }) => {
         return;
       }
 
-      // Spawn new flame plumes along the logs
+      // Spawn dense, thick flame plumes along the logs
       if (intensity > 0.05) {
-        const count = Math.round(4 * intensity);
+        const count = Math.round(12 * intensity);
         for (let i = 0; i < count; i++) {
-          spawnFlame(68);
+          spawnFlame(86);
         }
-        if (Math.random() < 0.24 * intensity) {
+        if (Math.random() < 0.35 * intensity) {
           spawnSpark();
         }
       }
 
-      // 1. Soft ambient ember/hearth glow behind the flames
+      // 1. Rich glowing ember bed & hearth heat behind the thick flames
       if (intensity > 0.02) {
-        const pulse = 0.88 + Math.sin(time * 2.3) * 0.07 + Math.sin(time * 5.1) * 0.04;
-        const glow = ctx.createRadialGradient(W * 0.5, H * 0.82, 6, W * 0.5, H * 0.72, 76);
-        glow.addColorStop(0, `rgba(255, 195, 95, ${0.42 * intensity * pulse})`);
-        glow.addColorStop(0.45, `rgba(235, 95, 30, ${0.24 * intensity * pulse})`);
+        const pulse = 0.9 + Math.sin(time * 2.3) * 0.06 + Math.sin(time * 5.1) * 0.04;
+        const glow = ctx.createRadialGradient(W * 0.5, H * 0.8, 10, W * 0.5, H * 0.7, 88);
+        glow.addColorStop(0, `rgba(255, 210, 110, ${0.55 * intensity * pulse})`);
+        glow.addColorStop(0.45, `rgba(240, 100, 28, ${0.34 * intensity * pulse})`);
         glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, W, H);
@@ -133,10 +133,10 @@ export const FireCanvas: React.FC<FireCanvasProps> = ({ fireOn }) => {
         p.x += p.vx;
         p.y += p.vy;
 
-        const r = p.radius * (1 - progress * 0.62);
+        const r = p.radius * (1 - progress * 0.52);
         if (r <= 0.8) continue;
 
-        const alpha = Math.sin(progress * Math.PI) * 0.32 * intensity;
+        const alpha = Math.sin(progress * Math.PI) * 0.36 * intensity;
 
         // Blackbody temperature gradient: white-gold core -> amber -> deep orange-red
         const g = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, r);
@@ -186,10 +186,10 @@ export const FireCanvas: React.FC<FireCanvasProps> = ({ fireOn }) => {
       frameId = requestAnimationFrame(render);
     };
 
-    // Pre-warm particle pool so fire is immediately full on load
+    // Pre-warm particle pool so thick fire is immediately blazing on load
     if (fireOnRef.current) {
-      for (let step = 0; step < 26; step++) {
-        for (let i = 0; i < 4; i++) spawnFlame(68);
+      for (let step = 0; step < 42; step++) {
+        for (let i = 0; i < 12; i++) spawnFlame(86);
         for (let i = flames.length - 1; i >= 0; i--) {
           const p = flames[i];
           p.life += 1;

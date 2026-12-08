@@ -521,14 +521,6 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           <rect x="288" y="402" width="128" height="84" rx="8" fill="#8f8172" />
           {/* Dark turned-off glass screen */}
           <rect x="292" y="406" width="120" height="76" rx="6" fill="#13100f" />
-          {/* Subtle warm volumetric firelight reflection on the dark CRT glass */}
-          {fireOn && (
-            <g opacity="0.26" className="fire-pulse" pointerEvents="none" filter="url(#warmGlow)">
-              <ellipse cx="384" cy="466" rx="20" ry="18" fill="#d95328" />
-              <ellipse cx="384" cy="470" rx="11" ry="12" fill="#ffb347" />
-              <ellipse cx="384" cy="474" rx="5" ry="6" fill="#ffe599" />
-            </g>
-          )}
           {/* Curved glass highlight */}
           <path
             d="M298,412 Q326,410 358,412 L310,476 Q298,476 298,464 Z"

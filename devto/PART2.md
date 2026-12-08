@@ -1,7 +1,7 @@
 ---
 title: "Show DEV: Forxé Cozy Cabin (Part 2) — Dark Spruce Walls, River-Stone Fireplace & Realistic Christmas Tree"
 published: false
-description: "Part 2 of our zero-asset interactive Christmas web app: upgrading to dark spruce plank walls, a layered-bough Christmas tree, irregular river-stone arch fireplace, wrought-iron grate, and CRT firelight reflection."
+description: "Part 2 of our zero-asset interactive Christmas web app: upgrading to dark spruce plank walls, a layered-bough Christmas tree, irregular river-stone arch fireplace, and volumetric fire."
 tags: showdev, react, svg, webdev
 series: Forxé Cozy Cabin
 cover_image: "https://raw.githubusercontent.com/QuantumTechCoder/forxmas-2026/main/assets/covers/part2-cover.jpg"
@@ -51,10 +51,7 @@ To match the cozy cabin atmosphere, the flat backdrop was replaced with a proced
 
 ---
 
-### 4. Cozy Detail: Firelight Reflection on the CRT Monitor 🖥️
-Look closely at the turned-off retro CRT monitor on the desk — when the fireplace is lit, its dark curved glass now catches a **subtle, flickering warm reflection of the flames** (and disappears instantly when you click the fireplace to extinguish the fire!).
-
-### 5. Smooth `"Loading your cabin..."` Pre-Render Screen ⏳
+### 4. Smooth `"Loading your cabin..."` Pre-Render Screen ⏳
 Because the procedural dark spruce plank walls (`SpruceWallCanvas`) and the 20,000+ fiber fluffy cat-fur rug (`RugFurCanvas`) are baked onto `<canvas>` on load, a cozy **"Loading your cabin..."** overlay waits until both canvases report ready before fading smoothly into the finished room.
 
 ![Heavy Blizzard & Cozy Mixer](https://raw.githubusercontent.com/QuantumTechCoder/forxmas-2026/main/assets/screenshots/part2-blizzard-mixer.png)
