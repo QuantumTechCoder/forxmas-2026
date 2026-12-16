@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faSnowflake,
@@ -10,16 +10,24 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { FirewoodLogIcon } from './CustomIcons';
 import type { WeatherMode } from '../audio/cozyAudio';
-import type { CabinCustomization, TreePaletteTheme } from '../types/cabinThemes';
+import type {
+  AdventCabinEffects,
+  CabinCustomization,
+  TreePaletteTheme,
+} from '../types/cabinThemes';
 import { WindowSnowCanvas } from './WindowSnowCanvas';
 import { RugFurCanvas } from './RugFurCanvas';
 import { SpruceWallCanvas } from './SpruceWallCanvas';
 import { FireCanvas } from './FireCanvas';
 import { FireplaceStoneCanvas } from './FireplaceStoneCanvas';
 import { TreeCanvas } from './TreeCanvas';
+import { CrtDevtoScreen, type CrtPowerState } from './CrtDevtoScreen';
 
 interface CozyCabinSceneProps {
   customization: CabinCustomization;
+  adventEffects: AdventCabinEffects;
+  unlockedDays: number[];
+  openedDays: number[];
   fireOn: boolean;
   blindClosed: boolean;
   onSetBlindClosed: (closed: boolean) => void;
@@ -27,6 +35,12 @@ interface CozyCabinSceneProps {
   onToggleFire: () => void;
   onMugClick: () => void;
   onOrnamentClick: (index: number) => void;
+  onOpenAdventCalendar: () => void;
+  audioStarted: boolean;
+  masterMuted: boolean;
+  onOpenMixer: () => void;
+  chairView: boolean;
+  onSetChairView: (sitting: boolean) => void;
   onWallReady?: () => void;
   onRugReady?: () => void;
 }
@@ -62,6 +76,9 @@ const KEYBOARD_ROWS = [
 
 export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
   customization,
+  adventEffects,
+  unlockedDays,
+  openedDays,
   fireOn,
   blindClosed,
   onSetBlindClosed,
@@ -69,6 +86,12 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
   onToggleFire,
   onMugClick,
   onOrnamentClick,
+  onOpenAdventCalendar,
+  audioStarted,
+  masterMuted,
+  onOpenMixer,
+  chairView,
+  onSetChairView,
   onWallReady,
   onRugReady,
 }) => {
@@ -76,6 +99,97 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
   const [steamBoostKey, setSteamBoostKey] = useState(0);
   const [poppedOrnament, setPoppedOrnament] = useState<number | null>(null);
   const [hoveredZone, setHoveredZone] = useState<string | null>(null);
+  const [calendarHint, setCalendarHint] = useState(false);
+  const [radioHint, setRadioHint] = useState(false);
+  const [chairHint, setChairHint] = useState(false);
+  const [crtPower, setCrtPower] = useState<CrtPowerState>('off');
+  const bootTimerRef = useRef<number | null>(null);
+  const crtBezelRef = useRef<SVGRectElement | null>(null);
+  const [chairTransform, setChairTransform] = useState<string>('none');
+
+  useEffect(() => {
+    if (!chairView) {
+      setChairTransform('none');
+      return;
+    }
+    const bezel = crtBezelRef.current;
+    if (!bezel) return;
+
+    const rect = bezel.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    const vpW = window.innerWidth;
+    const vpH = window.innerHeight;
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    const zoom = Math.min((vpW * 0.72) / rect.width, (vpH * 0.78) / rect.height);
+    const tx = vpW / 2 - zoom * cx;
+    const ty = vpH / 2 - zoom * cy;
+    setChairTransform(`translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${zoom.toFixed(4)})`);
+  }, [chairView]);
+
+  useEffect(() => {
+    return () => {
+      if (bootTimerRef.current !== null) {
+        window.clearTimeout(bootTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleToggleCrtPower = (e: React.SyntheticEvent) => {
+    e.stopPropagation();
+    if (bootTimerRef.current !== null) {
+      window.clearTimeout(bootTimerRef.current);
+      bootTimerRef.current = null;
+    }
+    if (crtPower === 'off') {
+      setCrtPower('booting');
+      bootTimerRef.current = window.setTimeout(() => {
+        setCrtPower('on');
+        bootTimerRef.current = null;
+      }, 1650);
+    } else {
+      setCrtPower('off');
+    }
+  };
+
+  const handleCalendarLeftClick = () => {
+    setCalendarHint(true);
+    window.setTimeout(() => setCalendarHint(false), 2600);
+  };
+
+  const handleCalendarRightClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setCalendarHint(false);
+    onOpenAdventCalendar();
+  };
+
+  const handleRadioLeftClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setRadioHint(true);
+    window.setTimeout(() => setRadioHint(false), 2600);
+  };
+
+  const handleRadioRightClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setRadioHint(false);
+    onOpenMixer();
+  };
+
+  const handleChairLeftClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setChairHint(true);
+    window.setTimeout(() => setChairHint(false), 2600);
+  };
+
+  const handleChairRightClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setChairHint(false);
+    onSetChairView(!chairView);
+  };
 
   const handleWindowWheel = (e: React.WheelEvent) => {
     if (e.deltaY > 0) {
@@ -102,7 +216,8 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
   return (
     <div className="cabin-stage">
       <svg
-        className="cabin-svg"
+        className={`cabin-svg ${chairView ? 'is-chair-view' : ''}`}
+        style={{ transform: chairView ? chairTransform : 'none' }}
         viewBox="0 0 1800 1020"
         preserveAspectRatio="xMidYMid slice"
         role="img"
@@ -357,8 +472,21 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
                 weather={weather}
                 windowScene={windowScene}
                 timeOfDay={timeOfDay}
+                shootingStarTick={adventEffects.shootingStarTick}
               />
             </foreignObject>
+            {/* Pinned 6-fold SVG snowflake from Dec 17 Snowflake Cutter */}
+            {adventEffects.pinnedSnowflakePath && (
+              <g transform="translate(268, 154) scale(0.55)" opacity="0.92" pointerEvents="none">
+                <path
+                  d={adventEffects.pinnedSnowflakePath}
+                  fill="#eef6ff"
+                  stroke="#cfe2f7"
+                  strokeWidth="1.5"
+                  filter="url(#warmGlow)"
+                />
+              </g>
+            )}
             <polygon
               points="211,92 315,92 242,366 211,366"
               fill="#ffffff"
@@ -522,8 +650,8 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           strokeWidth="1.5"
         />
 
-        {/* ================= PLACEHOLDER ZONE: FIXED 3D RETRO CRT MONITOR ================= */}
-        <g aria-label="Turned-off retro computer monitor on the desk">
+        {/* ================= RETRO CRT MONITOR (XMasOS & LIVE DEV.TO) ================= */}
+        <g aria-label="Retro CRT computer monitor on the desk">
           {/* Monitor shadow on desk */}
           <ellipse cx="356" cy="518" rx="64" ry="10" fill="#1b100c" opacity="0.55" />
           {/* Swivel base & neck */}
@@ -544,19 +672,61 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           </g>
 
           {/* Clean rounded 3D CRT front bezel */}
-          <rect x="278" y="392" width="148" height="106" rx="11" fill="url(#crtFaceGrad)" stroke="#a39585" strokeWidth="1.5" />
+          <rect ref={crtBezelRef} x="278" y="392" width="148" height="106" rx="11" fill="url(#crtFaceGrad)" stroke="#a39585" strokeWidth="1.5" />
           {/* Inner recessed bezel */}
           <rect x="288" y="402" width="128" height="84" rx="8" fill="#8f8172" />
-          {/* Dark turned-off glass screen */}
-          <rect x="292" y="406" width="120" height="76" rx="6" fill="#13100f" />
-          {/* Curved glass highlight */}
+          {/* Dark 16:9 sharp-edged glass screen */}
+          <rect x="292" y="410" width="120" height="67.5" rx="0" fill="#13100f" />
+
+          {/* Interactive XMasOS & Live dev.to Viewport */}
+          {crtPower !== 'off' && (
+            <foreignObject x="292" y="410" width="120" height="67.5">
+              <CrtDevtoScreen powerState={crtPower} />
+            </foreignObject>
+          )}
+
+          {/* Subtle glass highlight */}
           <path
-            d="M298,412 Q326,410 358,412 L310,476 Q298,476 298,464 Z"
+            d="M292,410 L358,410 L306,477.5 L292,477.5 Z"
             fill="#ffffff"
-            opacity="0.055"
+            opacity="0.045"
+            pointerEvents="none"
           />
-          {/* Unlit power LED */}
-          <circle cx="408" cy="492" r="2.6" fill="#3a312c" />
+
+          {/* Clickable small round black power button on bottom-right bezel */}
+          <g
+            className="interactive-zone"
+            onClick={handleToggleCrtPower}
+            onMouseEnter={() => setHoveredZone('crtPower')}
+            onMouseLeave={() => setHoveredZone(null)}
+            role="button"
+            tabIndex={0}
+            aria-label={crtPower === 'off' ? 'Turn on computer monitor (XMasOS)' : 'Turn off computer monitor'}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleToggleCrtPower(e);
+              }
+            }}
+          >
+            <circle cx="408" cy="492" r="8" fill="transparent" />
+            <circle
+              cx="408"
+              cy="492"
+              r="3"
+              fill={crtPower === 'on' ? '#6ee7b7' : crtPower === 'booting' ? '#ffb347' : '#1f1a18'}
+              stroke="#4a403a"
+              strokeWidth="0.9"
+            />
+          </g>
+
+          {hoveredZone === 'crtPower' && (
+            <foreignObject x="330" y="501" width="142" height="28" pointerEvents="none">
+              <div className="svg-hover-pill">
+                <span>{crtPower === 'off' ? 'Power On XMasOS' : 'Power Off CRT'}</span>
+              </div>
+            </foreignObject>
+          )}
         </g>
 
         {/* ================= CLEARLY VISIBLE 3D MECHANICAL KEYBOARD & MOUSE ================= */}
@@ -605,6 +775,89 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           <rect x="446" y="548" width="4" height="7" rx="2" fill="#d96b43" />
         </g>
 
+        {/* ================= VINTAGE CHRISTMAS TRANSISTOR RADIO (ON DESK BEHIND COFFEE MUG) ================= */}
+        <g
+          transform="translate(-780, 182)"
+          className="interactive-zone"
+          onClick={handleRadioLeftClick}
+          onContextMenu={handleRadioRightClick}
+          onMouseEnter={() => setHoveredZone('radio')}
+          onMouseLeave={() => setHoveredZone(null)}
+          role="button"
+          tabIndex={0}
+          aria-label="Cozy Transistor Radio. Right-click to open sound mixer."
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              e.stopPropagation();
+              onOpenMixer();
+            }
+          }}
+        >
+          {/* Desk shadow under radio */}
+          <ellipse cx="961" cy="334" rx="34" ry="4.5" fill="#1b100c" opacity="0.56" />
+
+          {/* Telescopic chrome & brass antenna */}
+          <line x1="984" y1="289" x2="999" y2="256" stroke="#c8beb2" strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="999" cy="256" r="2.2" fill="#d4a243" />
+
+          {/* Radio walnut wood cabinet */}
+          <rect x="926" y="288" width="68" height="45" rx="6" fill="#4e2e20" stroke="#291710" strokeWidth="1.6" />
+          {/* Top wood bevel highlight */}
+          <polygon points="928,288 992,288 989,284 931,284" fill="#6b412e" />
+          {/* Inner cream-brass faceplate */}
+          <rect x="931" y="293" width="58" height="35" rx="3.5" fill="#2c1a13" stroke="#b88b4a" strokeWidth="1" />
+
+          {/* Left Speaker Grille (warm linen cloth + brass slots) */}
+          <rect x="934" y="296" width="26" height="29" rx="2" fill="#d9c6b0" />
+          <g stroke="#593828" strokeWidth="1.1" opacity="0.7">
+            <line x1="937" y1="300" x2="957" y2="300" />
+            <line x1="937" y1="304" x2="957" y2="304" />
+            <line x1="937" y1="308" x2="957" y2="308" />
+            <line x1="937" y1="312" x2="957" y2="312" />
+            <line x1="937" y1="316" x2="957" y2="316" />
+            <line x1="937" y1="320" x2="957" y2="320" />
+          </g>
+
+          {/* Backlit Amber Tuning Dial */}
+          <rect x="963" y="296" width="23" height="12" rx="1.8" fill="#ffb347" opacity={masterMuted ? 0.35 : 0.88} />
+          <line x1="965" y1="302" x2="984" y2="302" stroke="#4a2b1d" strokeWidth="0.9" strokeDasharray="1.5 1.5" />
+          <line x1="974" y1="297" x2="974" y2="307" stroke="#c94032" strokeWidth="1.4" />
+
+          {/* Brass Tuning & Volume Knobs */}
+          <circle cx="969" cy="318" r="4.2" fill="#d4a243" stroke="#5c4114" strokeWidth="0.9" />
+          <circle cx="980" cy="318" r="4.2" fill="#d4a243" stroke="#5c4114" strokeWidth="0.9" />
+          <line x1="969" y1="318" x2="971" y2="315" stroke="#3b2319" strokeWidth="1" />
+          <line x1="980" y1="318" x2="982" y2="315" stroke="#3b2319" strokeWidth="1" />
+
+          {/* Live Power / Mute Indicator LED */}
+          <circle
+            cx="963"
+            cy="312"
+            r="2"
+            fill={masterMuted ? '#d96b43' : audioStarted ? '#6ee7b7' : '#8c755e'}
+          />
+
+          {/* Left-click callout or hover Open button */}
+          {(radioHint || hoveredZone === 'radio') && (
+            <foreignObject x="868" y="242" width="196" height="36">
+              <div className="calendar-callout">
+                <span>{radioHint ? 'Right-click to open mixer' : 'Cozy Radio'}</span>
+                <button
+                  type="button"
+                  className="calendar-open-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenMixer();
+                  }}
+                >
+                  Open
+                </button>
+              </div>
+            </foreignObject>
+          )}
+        </g>
+
         {/* ================= STEAMING CERAMIC MUG (3D & CLICKABLE) ================= */}
         <g
           className="interactive-zone"
@@ -628,7 +881,7 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
               className="steam-path steam-1"
               d="M166,516 C160,502 174,492 166,476 C160,464 172,454 166,442"
               fill="none"
-              stroke="#f5e6d3"
+              stroke={adventEffects.cocoaSteamColor}
               strokeWidth="2.6"
               strokeLinecap="round"
             />
@@ -636,7 +889,7 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
               className="steam-path steam-2"
               d="M178,514 C184,500 170,488 180,472 C186,460 174,448 180,434"
               fill="none"
-              stroke="#f5e6d3"
+              stroke={adventEffects.cocoaSteamColor}
               strokeWidth="2.4"
               strokeLinecap="round"
             />
@@ -644,7 +897,7 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
               className="steam-path steam-3"
               d="M188,516 C184,504 194,494 188,480"
               fill="none"
-              stroke="#ffb347"
+              stroke={adventEffects.cocoaSteamColor}
               strokeWidth="2"
               strokeLinecap="round"
               opacity="0.75"
@@ -690,11 +943,12 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
             <TreeCanvas palette={treePalette} />
           </foreignObject>
 
-          {/* Golden star topper */}
+          {/* Golden star topper (glows extra bright when Dec 25 Christmas Day Gold is unlocked) */}
           <g transform="translate(560, 356)" filter="url(#warmGlow)">
             <polygon
               points="0,-13 3.5,-4 13,-4 5.5,2 8.5,11 0,5.5 -8.5,11 -5.5,2 -13,-4 -3.5,-4"
-              fill="#ffd166"
+              fill={adventEffects.christmasGold ? '#fff0a8' : '#ffd166'}
+              transform={adventEffects.christmasGold ? 'scale(1.18)' : undefined}
               className="twinkle-slow"
             />
           </g>
@@ -754,7 +1008,22 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
         </g>
 
         {/* ================= REALISTIC 3D WOODEN CHAIR FACING THE PC ================= */}
-        <g aria-label="Realistic wooden cabin chair facing the computer desk with plush cat-fur seat cushion">
+        <g
+          className="interactive-zone"
+          onClick={handleChairLeftClick}
+          onContextMenu={handleChairRightClick}
+          onMouseEnter={() => setHoveredZone('chair')}
+          onMouseLeave={() => setHoveredZone(null)}
+          role="button"
+          tabIndex={0}
+          aria-label="Wooden cabin chair facing the computer. Right-click to sit at desk."
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onSetChairView(!chairView);
+            }
+          }}
+        >
           {/* Chair floor shadow */}
           <ellipse cx="362" cy="836" rx="86" ry="22" fill="#0d0807" opacity="0.45" />
 
@@ -814,6 +1083,25 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
             />
             <path d="M288,588 Q362,575 436,588" fill="none" stroke="#855642" strokeWidth="1.8" opacity="0.7" />
           </g>
+
+          {!chairView && (chairHint || hoveredZone === 'chair') && (
+            <foreignObject x="262" y="544" width="200" height="36">
+              <div className="calendar-callout">
+                <span>{chairHint ? 'Right-click to sit at desk' : 'Desk Chair'}</span>
+                <button
+                  type="button"
+                  className="calendar-open-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setChairHint(false);
+                    onSetChairView(true);
+                  }}
+                >
+                  Sit
+                </button>
+              </div>
+            </foreignObject>
+          )}
         </g>
 
         {/* ================= 3. REALISTIC RIVER-STONE FIREPLACE (CENTER-RIGHT) ================= */}
@@ -939,14 +1227,14 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           <path
             d="M766,364 Q848,392 930,364 Q1012,392 1094,364"
             fill="none"
-            stroke="#1a3026"
+            stroke={adventEffects.christmasGold ? '#6b4f1d' : '#1a3026'}
             strokeWidth="15"
             strokeLinecap="round"
           />
           <path
             d="M766,364 Q848,392 930,364 Q1012,392 1094,364"
             fill="none"
-            stroke="#2d4f3f"
+            stroke={adventEffects.christmasGold ? '#d4a243' : '#2d4f3f'}
             strokeWidth="8"
             strokeLinecap="round"
             strokeDasharray="5 7"
@@ -1064,10 +1352,154 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           )}
         </g>
 
-        {/* ================= PLACEHOLDER ZONES (RIGHT WALL & RIGHT RUG) ================= */}
-        <g aria-label="Empty wall space on right for future wall calendar" />
+        {/* ================= INTERACTIVE WOODEN-AND-LINEN 10-DAY WALL ADVENT CALENDAR (RIGHT SPRUCE WALL) ================= */}
+        <g
+          className="interactive-zone"
+          onClick={handleCalendarLeftClick}
+          onContextMenu={handleCalendarRightClick}
+          onMouseEnter={() => setHoveredZone('calendar')}
+          onMouseLeave={() => setHoveredZone(null)}
+          role="button"
+          tabIndex={0}
+          aria-label="10-Day Christmas Advent Calendar (Dec 16 to Dec 25). Right-click to open calendar."
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onOpenAdventCalendar();
+            }
+          }}
+        >
+          {/* Brass nail & twine hanger */}
+          <circle cx="1262" cy="126" r="4" fill="#d4a243" stroke="#5c4114" strokeWidth="1" />
+          <path d="M1200,154 L1262,126 L1324,154" fill="none" stroke="#c9b296" strokeWidth="2.2" strokeLinecap="round" />
+
+          {/* Cast shadow on spruce wall */}
+          <rect x="1156" y="152" width="216" height="218" rx="8" fill="#080504" opacity="0.55" />
+
+          {/* Wooden header & frame */}
+          <rect x="1152" y="148" width="220" height="218" rx="8" fill="#4f3123" stroke="#2d1a12" strokeWidth="2" />
+          {/* Wood grain on top header */}
+          <rect x="1156" y="152" width="212" height="34" rx="5" fill="#633e2c" />
+          <line x1="1166" y1="162" x2="1244" y2="162" stroke="#45291c" strokeWidth="1.2" opacity="0.5" />
+          <line x1="1272" y1="172" x2="1352" y2="172" stroke="#45291c" strokeWidth="1.2" opacity="0.5" />
+
+          {/* Tiny pine sprig & red berries on top-left corner */}
+          <g transform="translate(1162, 152)">
+            <path d="M0,12 Q-6,4 -12,10 M2,10 Q0,0 -6,-4 M4,11 Q10,2 16,6" fill="none" stroke="#2d4a3e" strokeWidth="3.2" strokeLinecap="round" />
+            <circle cx="-1" cy="7" r="2.5" fill="#c94032" />
+            <circle cx="5" cy="9" r="2.3" fill="#d9483b" />
+          </g>
+
+          {/* Header title */}
+          <text
+            x="1262"
+            y="174"
+            textAnchor="middle"
+            fill="#f5e6d3"
+            fontSize="12"
+            fontWeight="700"
+            letterSpacing="1"
+            fontFamily="system-ui, sans-serif"
+          >
+            DEC 16 – 25
+          </text>
+
+          {/* Warm fairy-light bulbs reacting to cabin lighting */}
+          <g filter="url(#warmGlow)" opacity={fireOn || adventEffects.solsticeAmber ? 1 : 0.45}>
+            <circle cx="1186" cy="186" r="2.8" fill={adventEffects.christmasGold ? '#fff0a8' : '#ffb347'} className="twinkle-fast" />
+            <circle cx="1224" cy="186" r="2.8" fill="#ffe494" className="twinkle-slow" />
+            <circle cx="1262" cy="186" r="2.8" fill={adventEffects.christmasGold ? '#fff0a8' : '#ffb347'} className="twinkle-fast" />
+            <circle cx="1300" cy="186" r="2.8" fill="#ffe494" className="twinkle-slow" />
+            <circle cx="1338" cy="186" r="2.8" fill={adventEffects.christmasGold ? '#fff0a8' : '#ffb347'} className="twinkle-fast" />
+          </g>
+
+          {/* Woven linen backing board */}
+          <rect x="1162" y="192" width="200" height="162" rx="5" fill="#d8c6b0" stroke="#9e876e" strokeWidth="1.5" />
+
+          {/* 10 Advent Doors (5 columns x 2 rows) */}
+          {Array.from({ length: 10 }, (_, idx) => {
+            const d = 16 + idx;
+            const col = idx % 5;
+            const row = Math.floor(idx / 5);
+            const dx = 1170 + col * 37.5;
+            const dy = 202 + row * 56;
+            const isUnlocked = unlockedDays.includes(d);
+            const isOpened = openedDays.includes(d);
+            return (
+              <g key={d} transform={`translate(${dx}, ${dy})`}>
+                <rect
+                  x="0"
+                  y="0"
+                  width="32"
+                  height="44"
+                  rx="4"
+                  fill={isOpened ? '#2d4a3e' : isUnlocked ? '#c9623b' : '#b8a38b'}
+                  stroke={isUnlocked ? '#ffb347' : '#8c755e'}
+                  strokeWidth={isUnlocked ? '1.5' : '1'}
+                />
+                <text
+                  x="16"
+                  y="27"
+                  textAnchor="middle"
+                  fill={isUnlocked || isOpened ? '#f5e6d3' : '#524034'}
+                  fontSize="12"
+                  fontWeight="700"
+                  fontFamily="system-ui, sans-serif"
+                >
+                  {d}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Optional Dec 23 8x8 pixel stamp placed onto the calendar board */}
+          {adventEffects.calendarStamp && (
+            <g transform="translate(1322, 318)">
+              <rect x="-2" y="-2" width="28" height="28" rx="3" fill="#f5e6d3" stroke="#8c755e" strokeWidth="1" />
+              {adventEffects.calendarStamp.map((rowArr, r) =>
+                rowArr.map((on, c) =>
+                  on ? <rect key={`${r}-${c}`} x={c * 3} y={r * 3} width="2.8" height="2.8" fill="#c94032" /> : null
+                )
+              )}
+            </g>
+          )}
+
+          {/* Left-click callout or hover Open button for touch/trackpad users */}
+          {(calendarHint || hoveredZone === 'calendar') && (
+            <foreignObject x="1152" y="372" width="220" height="36">
+              <div className="calendar-callout">
+                <span>{calendarHint ? 'Right-click to open calendar' : 'Advent Calendar'}</span>
+                <button
+                  type="button"
+                  className="calendar-open-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenAdventCalendar();
+                  }}
+                >
+                  Open
+                </button>
+              </div>
+            </foreignObject>
+          )}
+        </g>
+
+        {/* ================= PLACEHOLDER ZONES (RIGHT RUG) ================= */}
         <g aria-label="Open rug space on right for future gift box" />
         </g>
+
+        {/* Solstice Amber lighting overlay when Dec 21 Solstice Candle Ritual is completed */}
+        {adventEffects.solsticeAmber && (
+          <rect
+            x="0"
+            y="0"
+            width="1800"
+            height="1020"
+            fill="#ffb347"
+            opacity="0.09"
+            pointerEvents="none"
+          />
+        )}
       </svg>
     </div>
   );

@@ -6,6 +6,7 @@ interface WindowSnowCanvasProps {
   weather: WeatherMode;
   windowScene: WindowSceneTheme;
   timeOfDay: TimeOfDayTheme;
+  shootingStarTick?: number;
 }
 
 interface Snowflake {
@@ -39,11 +40,19 @@ export const WindowSnowCanvas: React.FC<WindowSnowCanvasProps> = ({
   weather,
   windowScene,
   timeOfDay,
+  shootingStarTick = 0,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const weatherRef = useRef<WeatherMode>(weather);
   const sceneRef = useRef<WindowSceneTheme>(windowScene);
   const timeRef = useRef<TimeOfDayTheme>(timeOfDay);
+  const manualStarRef = useRef(0);
+
+  useEffect(() => {
+    if (shootingStarTick > 0) {
+      manualStarRef.current += 1;
+    }
+  }, [shootingStarTick]);
 
   useEffect(() => {
     weatherRef.current = weather;
@@ -212,8 +221,12 @@ export const WindowSnowCanvas: React.FC<WindowSnowCanvasProps> = ({
         ctx.restore();
       }
 
-      // Occasional shooting star in clear night
-      if (tod === 'midnight' && mode === 'clear' && !shootingStar && Math.random() < 0.008) {
+      // Occasional shooting star in clear night or triggered by Dec 20 Constellation Stargazer
+      if (
+        (manualStarRef.current > 0 || (tod === 'midnight' && mode === 'clear' && Math.random() < 0.008)) &&
+        !shootingStar
+      ) {
+        if (manualStarRef.current > 0) manualStarRef.current -= 1;
         shootingStar = {
           x: W * (0.15 + Math.random() * 0.5),
           y: H * (0.08 + Math.random() * 0.22),

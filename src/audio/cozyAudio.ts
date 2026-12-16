@@ -57,6 +57,7 @@ class CozyAudioEngine {
   };
   private weatherMode: WeatherMode = 'flurries';
   private fireOn = true;
+  private masterMuted = false;
   private windFilter: BiquadFilterNode | null = null;
   private windIntensityGain: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
@@ -66,7 +67,7 @@ class CozyAudioEngine {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = 0.85;
+      this.masterGain.gain.value = this.masterMuted ? 0 : 0.85;
       this.masterGain.connect(this.ctx.destination);
       this.noiseBuffer = this.createBrownPinkNoiseBuffer(this.ctx, 4);
       this.initAllChannels();
@@ -125,6 +126,12 @@ class CozyAudioEngine {
   public setMuted(id: SoundChannelId, isMuted: boolean) {
     this.muted[id] = isMuted;
     this.syncChannelGains();
+  }
+
+  public setMasterMuted(isMuted: boolean) {
+    this.masterMuted = isMuted;
+    if (!this.ctx || !this.masterGain) return;
+    this.masterGain.gain.setTargetAtTime(isMuted ? 0 : 0.85, this.ctx.currentTime, 0.04);
   }
 
   public setFireOn(on: boolean) {
@@ -585,6 +592,62 @@ class CozyAudioEngine {
     shimmer.start(now);
     osc.stop(now + 1.15);
     shimmer.stop(now + 1.15);
+  }
+
+  public async playCarolNote(freq: number) {
+    const ctx = await this.ensureContext();
+    const now = ctx.currentTime;
+    const out = this.masterGain ?? ctx.destination;
+
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+
+    const bell = ctx.createOscillator();
+    bell.type = 'sine';
+    bell.frequency.setValueAtTime(freq * 2, now);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.24, now + 0.01);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+
+    const bellGain = ctx.createGain();
+    bellGain.gain.value = 0.18;
+
+    osc.connect(env);
+    bell.connect(bellGain).connect(env);
+    env.connect(out);
+
+    osc.start(now);
+    bell.start(now);
+    osc.stop(now + 1.0);
+    bell.stop(now + 1.0);
+  }
+
+  public async playSleighBells() {
+    const ctx = await this.ensureContext();
+    const now = ctx.currentTime;
+    const out = this.masterGain ?? ctx.destination;
+
+    const bellFreqs = [2480, 3120, 3890, 4620];
+    for (let burst = 0; burst < 3; burst++) {
+      const start = now + burst * 0.11;
+      bellFreqs.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f + (Math.random() - 0.5) * 90, start);
+
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.linearRampToValueAtTime(0.055 / (i * 0.35 + 1), start + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
+
+        osc.connect(g).connect(out);
+        osc.start(start);
+        osc.stop(start + 0.26);
+      });
+    }
   }
 }
 

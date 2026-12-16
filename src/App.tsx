@@ -1,17 +1,40 @@
 import { useState, useCallback, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFire, faHeart } from '@fortawesome/free-solid-svg-icons';
+import { faFire, faHeart, faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import { CozyCabinScene } from './components/CozyCabinScene';
-import { SoundMixerPill, type ChannelState } from './components/SoundMixerPill';
+import { SoundMixerModal, type ChannelState } from './components/SoundMixerModal';
 import { CustomizePill } from './components/CustomizePill';
+import { AdventCalendarModal } from './components/AdventCalendarModal';
 import { cozyAudio, type SoundChannelId, type WeatherMode } from './audio/cozyAudio';
-import { DEFAULT_CUSTOMIZATION, type CabinCustomization } from './types/cabinThemes';
+import {
+  DEFAULT_ADVENT_EFFECTS,
+  DEFAULT_CUSTOMIZATION,
+  type AdventCabinEffects,
+  type CabinCustomization,
+} from './types/cabinThemes';
+import type { DoorPayload } from './shared/calendarGate';
 import './App.css';
 
 const WEATHER_ORDER: WeatherMode[] = ['flurries', 'blizzard', 'clear'];
+const OPENED_STORAGE_KEY = 'forxe_advent_opened_v1';
 
 export function App() {
   const [customization, setCustomization] = useState<CabinCustomization>(DEFAULT_CUSTOMIZATION);
+  const [adventEffects, setAdventEffects] = useState<AdventCabinEffects>(DEFAULT_ADVENT_EFFECTS);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [mixerOpen, setMixerOpen] = useState(false);
+  const [masterMuted, setMasterMuted] = useState(false);
+  const [chairView, setChairView] = useState(false);
+  const [serverIsoDate, setServerIsoDate] = useState('');
+  const [unlockedDays, setUnlockedDays] = useState<number[]>([]);
+  const [doors, setDoors] = useState<DoorPayload[]>(() =>
+    Array.from({ length: 10 }, (_, i) => ({
+      day: 16 + i,
+      unlocked: false as const,
+      title: `Unlocks Dec ${16 + i}`,
+    }))
+  );
+  const [openedDays, setOpenedDays] = useState<number[]>([]);
   const [fireOn, setFireOn] = useState(true);
   const [blindClosed, setBlindClosed] = useState(false);
   const [audioStarted, setAudioStarted] = useState(false);
@@ -22,11 +45,75 @@ export function App() {
   const cabinReady = wallReady && rugReady;
 
   useEffect(() => {
+    if (!chairView) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !calendarOpen && !mixerOpen) {
+        setChairView(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [chairView, calendarOpen, mixerOpen]);
+
+  useEffect(() => {
     const fallback = window.setTimeout(() => {
       setWallReady(true);
       setRugReady(true);
     }, 1800);
     return () => clearTimeout(fallback);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/calendar-day', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        const serverUnlocked: number[] = Array.isArray(data.unlockedDays) ? data.unlockedDays : [];
+        setServerIsoDate(typeof data.isoDate === 'string' ? data.isoDate : '');
+        setUnlockedDays(serverUnlocked);
+        if (Array.isArray(data.doors)) {
+          setDoors(data.doors);
+        }
+        try {
+          const raw = localStorage.getItem(OPENED_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              setOpenedDays(parsed.filter((d) => serverUnlocked.includes(d)));
+            }
+          }
+        } catch {
+          // Ignore malformed localStorage
+        }
+      })
+      .catch(() => {
+        // Keep all doors locked if server date cannot be verified
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleMarkOpened = useCallback(
+    (day: number) => {
+      if (!unlockedDays.includes(day)) return;
+      setOpenedDays((prev) => {
+        if (prev.includes(day)) return prev;
+        const next = [...prev, day];
+        try {
+          localStorage.setItem(OPENED_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // Ignore storage quota errors
+        }
+        return next;
+      });
+    },
+    [unlockedDays]
+  );
+
+  const handleUpdateEffects = useCallback((patch: Partial<AdventCabinEffects>) => {
+    setAdventEffects((prev) => ({ ...prev, ...patch }));
   }, []);
 
   useEffect(() => {
@@ -138,8 +225,17 @@ export function App() {
     [ensureAudio]
   );
 
+  const handleToggleMasterMute = useCallback(async () => {
+    await ensureAudio();
+    setMasterMuted((prev) => {
+      const next = !prev;
+      cozyAudio.setMasterMuted(next);
+      return next;
+    });
+  }, [ensureAudio]);
+
   return (
-    <main className="cabin-app">
+    <main className="cabin-app" onContextMenu={(e) => e.preventDefault()}>
       {/* Subtle Top-Left Cabin Title + Customize Pill */}
       <div className="top-left-hud">
         <header className="cabin-brand" aria-label="Forxé Cozy Cabin">
@@ -155,11 +251,26 @@ export function App() {
           onToggleFire={handleToggleFire}
           onToggleBlind={() => setBlindClosed((v) => !v)}
         />
+
+        {chairView && (
+          <button
+            type="button"
+            className="stand-up-pill"
+            onClick={() => setChairView(false)}
+            aria-label="Stand up from chair and return to full cabin view"
+          >
+            <FontAwesomeIcon icon={faArrowLeft} />
+            <span>Stand Up</span>
+          </button>
+        )}
       </div>
 
       {/* Centerpiece Layered SVG Room */}
       <CozyCabinScene
         customization={customization}
+        adventEffects={adventEffects}
+        unlockedDays={unlockedDays}
+        openedDays={openedDays}
         fireOn={fireOn}
         blindClosed={blindClosed}
         onSetBlindClosed={setBlindClosed}
@@ -167,8 +278,25 @@ export function App() {
         onToggleFire={handleToggleFire}
         onMugClick={handleMugClick}
         onOrnamentClick={handleOrnamentClick}
+        onOpenAdventCalendar={() => setCalendarOpen(true)}
+        audioStarted={audioStarted}
+        masterMuted={masterMuted}
+        onOpenMixer={() => setMixerOpen(true)}
+        chairView={chairView}
+        onSetChairView={setChairView}
         onWallReady={() => setWallReady(true)}
         onRugReady={() => setRugReady(true)}
+      />
+
+      <AdventCalendarModal
+        isOpen={calendarOpen}
+        onClose={() => setCalendarOpen(false)}
+        doors={doors}
+        serverIsoDate={serverIsoDate}
+        openedDays={openedDays}
+        onMarkOpened={handleMarkOpened}
+        effects={adventEffects}
+        onUpdateEffects={handleUpdateEffects}
       />
 
       {/* Cozy Loading Screen while Spruce Walls & Fur Rug bake */}
@@ -191,11 +319,15 @@ export function App() {
         </div>
       )}
 
-      {/* Top-Right Glassmorphism Sound Mixer Pill */}
-      <SoundMixerPill
+      {/* Centered Glassmorphism Transistor Sound Mixer Modal */}
+      <SoundMixerModal
+        isOpen={mixerOpen}
+        onClose={() => setMixerOpen(false)}
         channels={channels}
         audioStarted={audioStarted}
+        masterMuted={masterMuted}
         onStartAudio={ensureAudio}
+        onToggleMasterMute={handleToggleMasterMute}
         onVolumeChange={handleVolumeChange}
         onToggleMute={handleToggleMute}
       />

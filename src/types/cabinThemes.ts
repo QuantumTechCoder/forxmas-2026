@@ -23,3 +23,21 @@ export const DEFAULT_CUSTOMIZATION: CabinCustomization = {
   timeOfDay: 'midnight',
   treePalette: 'classic',
 };
+
+export interface AdventCabinEffects {
+  pinnedSnowflakePath: string | null;
+  shootingStarTick: number;
+  solsticeAmber: boolean;
+  cocoaSteamColor: string;
+  calendarStamp: boolean[][] | null;
+  christmasGold: boolean;
+}
+
+export const DEFAULT_ADVENT_EFFECTS: AdventCabinEffects = {
+  pinnedSnowflakePath: null,
+  shootingStarTick: 0,
+  solsticeAmber: false,
+  cocoaSteamColor: '#f5e6d3',
+  calendarStamp: null,
+  christmasGold: false,
+};
