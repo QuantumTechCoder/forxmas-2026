@@ -53,6 +53,17 @@ export const PocketChimeSynth: React.FC = () => {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
       const k = e.key.toUpperCase();
       const found = CHIME_BARS.find((b) => b.key === k);
       if (found) triggerBar(found);

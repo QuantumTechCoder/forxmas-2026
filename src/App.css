@@ -180,6 +180,81 @@
   filter: drop-shadow(0 0 8px rgba(255, 179, 71, 0.65));
 }
 
+@keyframes chairSoftGlow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 5px rgba(255, 200, 112, 0.22));
+  }
+  50% {
+    filter: drop-shadow(0 0 11px rgba(255, 179, 71, 0.42));
+  }
+}
+
+.chair-sittable-glow {
+  animation: chairSoftGlow 3.6s ease-in-out infinite;
+  transition: filter 0.25s ease;
+}
+
+.chair-sittable-glow:hover {
+  animation: none;
+  filter: drop-shadow(0 0 14px rgba(255, 179, 71, 0.62));
+}
+
+@keyframes crtPowerSoftGlow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 2.5px rgba(255, 179, 71, 0.45));
+  }
+  50% {
+    filter: drop-shadow(0 0 5.5px rgba(255, 200, 112, 0.85));
+  }
+}
+
+.crt-power-glow {
+  animation: crtPowerSoftGlow 2.8s ease-in-out infinite;
+}
+
+.crt-power-glow:hover {
+  animation: none;
+  filter: drop-shadow(0 0 7px rgba(110, 231, 183, 0.9));
+}
+
+@keyframes radioNoteRise {
+  0% {
+    transform: translate(0, 0) scale(0.82) rotate(-6deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.88;
+  }
+  65% {
+    transform: translate(-3px, -16px) scale(1) rotate(5deg);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate(3px, -28px) scale(0.85) rotate(-4deg);
+    opacity: 0;
+  }
+}
+
+.radio-note {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.radio-note-1 {
+  animation: radioNoteRise 3.2s ease-out infinite;
+}
+
+.radio-note-2 {
+  animation: radioNoteRise 3.6s ease-out 1.05s infinite;
+}
+
+.radio-note-3 {
+  animation: radioNoteRise 3.0s ease-out 2.05s infinite;
+}
+
 .ornament-btn {
   cursor: pointer;
   outline: none;

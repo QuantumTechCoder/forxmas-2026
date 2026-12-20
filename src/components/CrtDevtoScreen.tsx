@@ -24,6 +24,7 @@ export const CrtDevtoScreen: React.FC<CrtDevtoScreenProps> = ({ powerState }) =>
         src="/api/devto?path=/"
         title="DEV Community (dev.to) on XMasOS"
         className="crt-iframe"
+        sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"
         style={{
           pointerEvents: powerState === 'on' && cursorInside ? 'auto' : 'none',
           opacity: powerState === 'on' ? 1 : 0,

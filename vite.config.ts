@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
-import { buildGatedCalendarResponse } from './src/shared/calendarGate.ts';
+import { buildGatedCalendarResponse, parseSafeTzOffset } from './src/shared/calendarGate.ts';
 import { handleDevtoProxy } from './src/shared/devtoProxy.ts';
 
 async function resolveCloudflareTraceTime(): Promise<{
@@ -34,19 +34,24 @@ function localCloudflarePagesFunctions(): Plugin {
   return {
     name: 'local-cloudflare-pages-functions',
     configureServer(server) {
-      server.middlewares.use('/api/calendar-day', async (_req, res) => {
+      server.middlewares.use('/api/calendar-day', async (req, res) => {
         const { date, source } = await resolveCloudflareTraceTime();
-        const payload = buildGatedCalendarResponse(date, source);
+        const url = new URL(req.url || '/', 'http://localhost:5173');
+        const tzOffset = parseSafeTzOffset(url.searchParams.get('tzOffset'));
+        const payload = buildGatedCalendarResponse(date, source, tzOffset);
         res.statusCode = 200;
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
         res.setHeader('Cache-Control', 'no-store');
         res.end(JSON.stringify(payload));
       });
       server.middlewares.use('/api/devto', async (req, res) => {
-        const { status, contentType, body } = await handleDevtoProxy(req.url || '/');
+        const host = req.headers.host || 'localhost:5173';
+        const origin = `http://${host}`;
+        const { status, contentType, body } = await handleDevtoProxy(req.url || '/', origin);
         res.statusCode = status;
         res.setHeader('Content-Type', contentType);
         res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('Access-Control-Allow-Origin', '*');
         res.end(body);
       });
     },

@@ -38,6 +38,7 @@ interface CozyCabinSceneProps {
   onOpenAdventCalendar: () => void;
   audioStarted: boolean;
   masterMuted: boolean;
+  musicPlaying: boolean;
   onOpenMixer: () => void;
   chairView: boolean;
   onSetChairView: (sitting: boolean) => void;
@@ -89,6 +90,7 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
   onOpenAdventCalendar,
   audioStarted,
   masterMuted,
+  musicPlaying,
   onOpenMixer,
   chairView,
   onSetChairView,
@@ -695,7 +697,7 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
 
           {/* Clickable small round black power button on bottom-right bezel */}
           <g
-            className="interactive-zone"
+            className={`interactive-zone ${crtPower === 'off' ? 'crt-power-glow' : ''}`}
             onClick={handleToggleCrtPower}
             onMouseEnter={() => setHoveredZone('crtPower')}
             onMouseLeave={() => setHoveredZone(null)}
@@ -837,6 +839,38 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
             r="2"
             fill={masterMuted ? '#d96b43' : audioStarted ? '#6ee7b7' : '#8c755e'}
           />
+
+          {/* Floating SVG Musical Notes above radio when Lo-Fi Music Box is playing */}
+          {musicPlaying && (
+            <g pointerEvents="none" aria-hidden="true">
+              {/* Note 1: Single eighth note */}
+              <g transform="translate(943, 278)">
+                <g className="radio-note radio-note-1">
+                  <ellipse cx="0" cy="4" rx="2.6" ry="1.9" transform="rotate(-20 0 4)" fill="#ffb347" />
+                  <line x1="2.1" y1="3.5" x2="2.1" y2="-4.5" stroke="#ffb347" strokeWidth="1.3" strokeLinecap="round" />
+                  <path d="M2.1,-4.5 Q6,-3 5.2,0.5" fill="none" stroke="#ffb347" strokeWidth="1.3" strokeLinecap="round" />
+                </g>
+              </g>
+              {/* Note 2: Beamed double eighth notes */}
+              <g transform="translate(960, 274)">
+                <g className="radio-note radio-note-2">
+                  <ellipse cx="0" cy="4.5" rx="2.3" ry="1.7" transform="rotate(-20 0 4.5)" fill="#ffe494" />
+                  <ellipse cx="7" cy="3.2" rx="2.3" ry="1.7" transform="rotate(-20 7 3.2)" fill="#ffe494" />
+                  <line x1="1.8" y1="4" x2="1.8" y2="-4" stroke="#ffe494" strokeWidth="1.2" />
+                  <line x1="8.8" y1="2.7" x2="8.8" y2="-5.2" stroke="#ffe494" strokeWidth="1.2" />
+                  <line x1="1.8" y1="-4" x2="8.8" y2="-5.2" stroke="#ffe494" strokeWidth="2" strokeLinecap="round" />
+                </g>
+              </g>
+              {/* Note 3: Single eighth note */}
+              <g transform="translate(976, 279)">
+                <g className="radio-note radio-note-3">
+                  <ellipse cx="0" cy="4" rx="2.4" ry="1.8" transform="rotate(-20 0 4)" fill="#8fd9b6" />
+                  <line x1="1.9" y1="3.5" x2="1.9" y2="-4" stroke="#8fd9b6" strokeWidth="1.2" strokeLinecap="round" />
+                  <path d="M1.9,-4 Q5.5,-2.5 4.8,0.8" fill="none" stroke="#8fd9b6" strokeWidth="1.2" strokeLinecap="round" />
+                </g>
+              </g>
+            </g>
+          )}
 
           {/* Left-click callout or hover Open button */}
           {(radioHint || hoveredZone === 'radio') && (
@@ -1009,7 +1043,7 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
 
         {/* ================= REALISTIC 3D WOODEN CHAIR FACING THE PC ================= */}
         <g
-          className="interactive-zone"
+          className={`interactive-zone ${!chairView ? 'chair-sittable-glow' : ''}`}
           onClick={handleChairLeftClick}
           onContextMenu={handleChairRightClick}
           onMouseEnter={() => setHoveredZone('chair')}

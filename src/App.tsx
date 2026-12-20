@@ -65,7 +65,8 @@ export function App() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/calendar-day', { cache: 'no-store' })
+    const tzOffset = new Date().getTimezoneOffset();
+    fetch(`/api/calendar-day?tzOffset=${encodeURIComponent(String(tzOffset))}`, { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active || !data) return;
@@ -281,6 +282,7 @@ export function App() {
         onOpenAdventCalendar={() => setCalendarOpen(true)}
         audioStarted={audioStarted}
         masterMuted={masterMuted}
+        musicPlaying={audioStarted && !masterMuted && !channels.musicBox.muted && channels.musicBox.volume > 0}
         onOpenMixer={() => setMixerOpen(true)}
         chairView={chairView}
         onSetChairView={setChairView}

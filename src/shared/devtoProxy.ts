@@ -7,7 +7,22 @@ const DEVTO_HTML_HEADERS = {
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
 };
 
-const CRT_BRIDGE_SCRIPT = `
+// Block credential, login, and account settings paths so visitors never send credentials through the proxy
+const BLOCKED_PATH_PREFIXES = [
+  '/enter',
+  '/users/sign_in',
+  '/users/sign_up',
+  '/users/auth',
+  '/users/password',
+  '/settings',
+  '/signout',
+  '/onboarding',
+  '/oauth',
+];
+
+function buildBridgeScript(proxyOrigin: string): string {
+  const safeOriginJson = JSON.stringify(proxyOrigin);
+  return `
 <style>
   body.hidden-shell #topbar,
   body.hidden-shell header.crayons-header {
@@ -16,6 +31,7 @@ const CRT_BRIDGE_SCRIPT = `
 </style>
 <script>
 (function () {
+  var PROXY_ORIGIN = ${safeOriginJson};
   var origClassAdd = DOMTokenList.prototype.add;
   DOMTokenList.prototype.add = function () {
     var args = [];
@@ -30,11 +46,11 @@ const CRT_BRIDGE_SCRIPT = `
     if (rawUrl.indexOf('/api/devto') !== -1) return rawUrl;
     try {
       if (rawUrl.charAt(0) === '/' && rawUrl.charAt(1) !== '/') {
-        return window.location.origin + '/api/devto?path=' + encodeURIComponent(rawUrl);
+        return PROXY_ORIGIN + '/api/devto?path=' + encodeURIComponent(rawUrl);
       }
       var parsed = new URL(rawUrl, '${DEVTO_ORIGIN}/');
       if (parsed.origin === '${DEVTO_ORIGIN}') {
-        return window.location.origin + '/api/devto?path=' + encodeURIComponent(parsed.pathname + parsed.search);
+        return PROXY_ORIGIN + '/api/devto?path=' + encodeURIComponent(parsed.pathname + parsed.search);
       }
     } catch (e) {}
     return rawUrl;
@@ -93,7 +109,7 @@ const CRT_BRIDGE_SCRIPT = `
       if (resolved.origin === '${DEVTO_ORIGIN}') {
         e.preventDefault();
         e.stopImmediatePropagation();
-        var nextUrl = window.location.origin + '/api/devto?path=' + encodeURIComponent(resolved.pathname);
+        var nextUrl = PROXY_ORIGIN + '/api/devto?path=' + encodeURIComponent(resolved.pathname);
         if (resolved.search && resolved.search.length > 1) {
           nextUrl += '&' + resolved.search.slice(1);
         }
@@ -120,7 +136,7 @@ const CRT_BRIDGE_SCRIPT = `
         fd.forEach(function (val, key) {
           qs.append(key, String(val));
         });
-        var nextUrl = window.location.origin + '/api/devto?path=' + encodeURIComponent(resolved.pathname);
+        var nextUrl = PROXY_ORIGIN + '/api/devto?path=' + encodeURIComponent(resolved.pathname);
         var qStr = qs.toString();
         if (qStr) nextUrl += '&' + qStr;
         window.location.assign(nextUrl);
@@ -130,23 +146,53 @@ const CRT_BRIDGE_SCRIPT = `
 })();
 </script>
 `;
+}
 
 function sanitizeSafePath(rawPath: string | null): string {
   if (!rawPath) return '/';
   const trimmed = rawPath.trim();
-  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) {
+  if (
+    !trimmed.startsWith('/') ||
+    trimmed.startsWith('//') ||
+    trimmed.includes('\\') ||
+    trimmed.includes('@') ||
+    /[\r\n\0]/.test(trimmed)
+  ) {
     return '/';
   }
   return trimmed;
 }
 
-export async function handleDevtoProxy(requestUrl: string): Promise<{
+function isBlockedCredentialPath(safePath: string): boolean {
+  const lower = safePath.toLowerCase();
+  return BLOCKED_PATH_PREFIXES.some(
+    (prefix) => lower === prefix || lower.startsWith(`${prefix}/`) || lower.startsWith(`${prefix}?`)
+  );
+}
+
+export async function handleDevtoProxy(
+  requestUrl: string,
+  proxyOriginOverride?: string
+): Promise<{
   status: number;
   contentType: string;
   body: string;
 }> {
   const url = new URL(requestUrl, 'https://forxmas-2026.pages.dev');
+  const proxyOrigin = proxyOriginOverride || url.origin;
   const safePath = sanitizeSafePath(url.searchParams.get('path'));
+
+  if (isBlockedCredentialPath(safePath)) {
+    return {
+      status: 403,
+      contentType: 'text/html; charset=utf-8',
+      body: `<!doctype html><html><body style="background:#0d1117;color:#e6edf3;font-family:system-ui;padding:32px;line-height:1.5;">
+        <h2 style="color:#ffb347;margin-top:0;">Login &amp; Account Pages Disabled in CRT Mode</h2>
+        <p>For your security, sign-in, sign-up, and account settings paths are blocked inside the cabin CRT proxy so your credentials never pass through it.</p>
+        <p><a href="${proxyOrigin}/api/devto?path=/" style="color:#58a6ff;">&larr; Return to DEV Community Feed</a> &nbsp;|&nbsp; <a href="https://dev.to${safePath}" target="_blank" rel="noopener noreferrer" style="color:#6ee7b7;">Open directly on dev.to &nearr;</a></p>
+      </body></html>`,
+    };
+  }
 
   // Preserve extra query params (like ?q=necoz on /search) so window.location.search works for dev.to JS
   const targetUrl = new URL(`${DEVTO_ORIGIN}${safePath}`);
@@ -167,7 +213,7 @@ export async function handleDevtoProxy(requestUrl: string): Promise<{
 
     if (contentType.includes('text/html')) {
       body = body.replace(/<meta[^>]*http-equiv=["']?Content-Security-Policy["']?[^>]*>/gi, '');
-      const injection = `<base href="${DEVTO_ORIGIN}/" target="_self">${CRT_BRIDGE_SCRIPT}`;
+      const injection = `<base href="${DEVTO_ORIGIN}/" target="_self">${buildBridgeScript(proxyOrigin)}`;
       if (/<head[^>]*>/i.test(body)) {
         body = body.replace(/<head([^>]*)>/i, `<head$1>${injection}`);
       } else {
@@ -185,7 +231,7 @@ export async function handleDevtoProxy(requestUrl: string): Promise<{
     return {
       status: 502,
       contentType: 'text/html; charset=utf-8',
-      body: `<!doctype html><html><body style="background:#0d1117;color:#f85149;font-family:system-ui;padding:24px;"><h3>Could not load dev.to</h3><p>${message}</p><a href="/api/devto?path=/" style="color:#58a6ff;">Retry</a></body></html>`,
+      body: `<!doctype html><html><body style="background:#0d1117;color:#f85149;font-family:system-ui;padding:24px;"><h3>Could not load dev.to</h3><p>${message}</p><a href="${proxyOrigin}/api/devto?path=/" style="color:#58a6ff;">Retry</a></body></html>`,
     };
   }
 }

@@ -36,13 +36,27 @@ const DOOR_CATALOG: Record<number, { title: string; subtitle: string }> = {
   25: { title: 'Golden Fireplace Key', subtitle: 'Unlock Christmas Day Gold garland & star' },
 };
 
+export function parseSafeTzOffset(raw: string | null): number {
+  if (!raw) return 0;
+  const parsed = Number(raw);
+  // JS getTimezoneOffset() spans UTC+14:00 (-840) to UTC-12:00 (+720)
+  if (!Number.isFinite(parsed) || !Number.isInteger(parsed)) return 0;
+  if (parsed < -840 || parsed > 720) return 0;
+  return parsed;
+}
+
 export function buildGatedCalendarResponse(
   serverNow: Date,
-  source: CalendarApiResponse['source']
+  source: CalendarApiResponse['source'],
+  tzOffsetMinutes = 0
 ): CalendarApiResponse {
-  const year = serverNow.getUTCFullYear();
-  const month = serverNow.getUTCMonth() + 1;
-  const day = serverNow.getUTCDate();
+  const safeOffset = Number.isInteger(tzOffsetMinutes) && tzOffsetMinutes >= -840 && tzOffsetMinutes <= 720
+    ? tzOffsetMinutes
+    : 0;
+  const localNow = new Date(serverNow.getTime() - safeOffset * 60_000);
+  const year = localNow.getUTCFullYear();
+  const month = localNow.getUTCMonth() + 1;
+  const day = localNow.getUTCDate();
   const isoDate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
   const unlockedDays: number[] = [];
