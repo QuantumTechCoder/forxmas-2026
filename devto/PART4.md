@@ -45,16 +45,6 @@ Thanks to thoughtful community feedback on Part 3, Part 4 also ships several und
 
 ---
 
-### 4. Full-Page `/gift` Cozy Christmas Card & Snowglobe Studio (`GiftCardPage.tsx`) 🎄❄️
-Click the **Gift Card** pill in the top-left cabin HUD to open the dedicated **`/gift`** full-page Christmas Card Studio:
-- **Interactive Brass-and-Walnut Glass Snowglobe**: Features a **Shake Snowglobe** button (with Web Audio ornament chime), 4 SVG centerpieces (*Pine Tree*, *Reindeer*, *Cocoa Mug*, *Snowflake*), 3 globe skies (*Starry Night*, *Northern Aurora*, *Fireside Glow*), and 3 snowfall modes (*Gentle Flurries*, *Snowstorm*, *Golden Stardust*).
-- **Ultra-Flexible Card Customization**: Customize **To**, **From**, **Card Headline** (with presets), **Christmas Message** (`220`-char counter), 4 card palettes (*Spruce & Amber*, *Velvet Crimson*, *Starry Midnight*, *Warm Parchment*), 3 typography styles, and 3 date seals stamped with the server-verified `/api/calendar-day` date.
-- **Shareable `/gift?...` URL & Receiver Page**: **Copy Link** encodes every customization into a `/gift` link; opening it launches a full-page **Received Christmas Card** presentation with **Create Your Own Card** and **Back to Cabin** buttons.
-
-![Full-Page /gift Cozy Christmas Card Studio](https://raw.githubusercontent.com/QuantumTechCoder/forxmas-2026/main/assets/screenshots/part4-gift-studio.png)
-
----
-
 ## 🔮 Coming in Future Parts (Placeholder Zones)
 One last mystery spot in the cabin is still waiting:
 - Open rug space on the right for a **mystery thing..?!**
