@@ -1,10 +1,15 @@
 import { useState, useCallback, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFire, faHeart, faArrowLeft } from '@fortawesome/free-solid-svg-icons';
+import { faFire, faHeart, faArrowLeft, faGift } from '@fortawesome/free-solid-svg-icons';
 import { CozyCabinScene } from './components/CozyCabinScene';
 import { SoundMixerModal, type ChannelState } from './components/SoundMixerModal';
 import { CustomizePill } from './components/CustomizePill';
 import { AdventCalendarModal } from './components/AdventCalendarModal';
+import {
+  GiftCardPage,
+  parseCardParamsFromUrl,
+  type HolidayCardParams,
+} from './components/GiftCardPage';
 import { cozyAudio, type SoundChannelId, type WeatherMode } from './audio/cozyAudio';
 import {
   DEFAULT_ADVENT_EFFECTS,
@@ -18,6 +23,11 @@ import './App.css';
 const WEATHER_ORDER: WeatherMode[] = ['flurries', 'blizzard', 'clear'];
 const OPENED_STORAGE_KEY = 'forxe_advent_opened_v1';
 
+const isGiftRoute = (pathname: string, search: string) =>
+  pathname === '/gift' ||
+  pathname.startsWith('/gift/') ||
+  parseCardParamsFromUrl(search) !== null;
+
 export function App() {
   const [customization, setCustomization] = useState<CabinCustomization>(DEFAULT_CUSTOMIZATION);
   const [adventEffects, setAdventEffects] = useState<AdventCabinEffects>(DEFAULT_ADVENT_EFFECTS);
@@ -25,6 +35,14 @@ export function App() {
   const [mixerOpen, setMixerOpen] = useState(false);
   const [masterMuted, setMasterMuted] = useState(false);
   const [chairView, setChairView] = useState(false);
+  const [receivedCard, setReceivedCard] = useState<HolidayCardParams | null>(() =>
+    typeof window !== 'undefined' ? parseCardParamsFromUrl(window.location.search) : null
+  );
+  const [onGiftPage, setOnGiftPage] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? isGiftRoute(window.location.pathname, window.location.search)
+      : false
+  );
   const [serverIsoDate, setServerIsoDate] = useState('');
   const [unlockedDays, setUnlockedDays] = useState<number[]>([]);
   const [doors, setDoors] = useState<DoorPayload[]>(() =>
@@ -44,16 +62,48 @@ export function App() {
 
   const cabinReady = wallReady && rugReady;
 
+  const handleClearReceivedCard = useCallback(() => {
+    setReceivedCard(null);
+    if (typeof window !== 'undefined' && window.location.search) {
+      window.history.replaceState({}, '', '/gift');
+    }
+  }, []);
+
+  const handleOpenGiftPage = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/gift');
+    }
+    setOnGiftPage(true);
+  }, []);
+
+  const handleBackToCabin = useCallback(() => {
+    setReceivedCard(null);
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/');
+    }
+    setOnGiftPage(false);
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const nextCard = parseCardParamsFromUrl(window.location.search);
+      setReceivedCard(nextCard);
+      setOnGiftPage(isGiftRoute(window.location.pathname, window.location.search));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   useEffect(() => {
     if (!chairView) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !calendarOpen && !mixerOpen) {
+      if (e.key === 'Escape' && !calendarOpen && !mixerOpen && !onGiftPage) {
         setChairView(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [chairView, calendarOpen, mixerOpen]);
+  }, [chairView, calendarOpen, mixerOpen, onGiftPage]);
 
   useEffect(() => {
     const fallback = window.setTimeout(() => {
@@ -235,6 +285,17 @@ export function App() {
     });
   }, [ensureAudio]);
 
+  if (onGiftPage) {
+    return (
+      <GiftCardPage
+        serverIsoDate={serverIsoDate}
+        initialReceivedCard={receivedCard}
+        onBackToCabin={handleBackToCabin}
+        onClearReceivedCard={handleClearReceivedCard}
+      />
+    );
+  }
+
   return (
     <main className="cabin-app" onContextMenu={(e) => e.preventDefault()}>
       {/* Subtle Top-Left Cabin Title + Customize Pill */}
@@ -252,6 +313,16 @@ export function App() {
           onToggleFire={handleToggleFire}
           onToggleBlind={() => setBlindClosed((v) => !v)}
         />
+
+        <button
+          type="button"
+          className="gift-nav-pill"
+          onClick={handleOpenGiftPage}
+          aria-label="Open Christmas Gift Card Studio"
+        >
+          <FontAwesomeIcon icon={faGift} />
+          <span>Gift Card</span>
+        </button>
 
         {chairView && (
           <button
