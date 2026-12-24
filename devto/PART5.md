@@ -45,10 +45,10 @@ At the center of every card sits a handcrafted SVG + `<canvas>` **Glass Snowglob
 
 ---
 
-### 4. Photorealistic Sleeping Kitten & Procedural Cabin Realism (`SleepingKitten.tsx`, `CozyCabinScene.tsx`) 🐱🪵
-Curled up right on the warm cat-fur rug between the wooden desk and the glowing river-stone fireplace is a **photorealistic sleeping ginger-and-cream tabby kitten** with segmented body and tail sprites, color-graded to match the cabin's hearth lighting:
+### 4. Sleeping Kitten & Full-Cabin Procedural Realism (`SleepingKitten.tsx`, `CozyCabinScene.tsx`) 🐱🪵
+Curled up right on the warm cat-fur rug between the wooden desk and the glowing river-stone fireplace is a **sleeping ginger-and-cream tabby kitten** with segmented body and tail sprites, run through a custom SVG procedural fur/tonal shader (`#kittenCodeGenReal`) so it harmonizes seamlessly with the code-generated cabin:
 - **Lifelike Cozy Details**: Soft tabby fur, closed sleeping eyes, tiny pink nose, tucked cream paws, subtle firelight warmth & contact shadow, gentle breathing (`kittenBreathe`), floating `Zzz`s, and a segmented fluffy tail (`kitten-tail.png`) that **lazily waves now and then** in its sleep!
-- **Procedural Hardwood & Glaze Realism**: Upgraded the cabin's desk, mantelpiece, and window sill with procedural SVG hardwood grain (`#woodGrainRealistic` turbulence), satin tabletop specular highlights, warm fireplace bounce lighting, and richer ceramic/CRT shading.
+- **Full-Cabin Procedural Lighting & Material Realism**: Upgraded the desk, mantelpiece, and window sill with procedural SVG hardwood grain (`#woodGrainRealistic`), 3D cylindrical chair legs and spindles (`#chairSpindleGrad`), glossy ceramic mug sheen, recessed CRT plastic bevel shadows, and a subtle cinematic room vignette (`#roomVignetteGrad`).
 
 ![Sleeping Kitten Curled Up Near the Fireplace & Desk](https://raw.githubusercontent.com/QuantumTechCoder/forxmas-2026/main/assets/screenshots/part5-sleeping-kitten.png)
 

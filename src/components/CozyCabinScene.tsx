@@ -339,6 +339,27 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
             <stop offset="100%" stopColor="#85371e" />
           </linearGradient>
 
+          {/* Vertical glossy ceramic shine */}
+          <linearGradient id="mugGlossGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset="45%" stopColor="#ffffff" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+          </linearGradient>
+
+          {/* Cylindrical 3D chair spindle & leg wood shading */}
+          <linearGradient id="chairSpindleGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#3b2218" />
+            <stop offset="35%" stopColor="#704735" />
+            <stop offset="75%" stopColor="#583628" />
+            <stop offset="100%" stopColor="#2e1a12" />
+          </linearGradient>
+
+          {/* Subtle cinematic room vignette */}
+          <radialGradient id="roomVignetteGrad" cx="50%" cy="48%" r="64%">
+            <stop offset="55%" stopColor="#000000" stopOpacity="0" />
+            <stop offset="100%" stopColor="#080504" stopOpacity="0.34" />
+          </radialGradient>
+
           {/* 3D Stone shading */}
           <linearGradient id="stoneGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#4e3d38" />
@@ -708,8 +729,14 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
 
           {/* Clean rounded 3D CRT front bezel */}
           <rect ref={crtBezelRef} x="278" y="392" width="148" height="106" rx="11" fill="url(#crtFaceGrad)" stroke="#a39585" strokeWidth="1.5" />
-          {/* Inner recessed bezel */}
-          <rect x="288" y="402" width="128" height="84" rx="8" fill="#8f8172" />
+          {/* Top molded-plastic specular highlight & right-edge firelight bounce */}
+          <path d="M289,393.5 L415,393.5" stroke="#fff8ef" strokeWidth="1.4" opacity="0.55" strokeLinecap="round" />
+          {fireOn && (
+            <path d="M424.5,404 L424.5,486" stroke="#ffb347" strokeWidth="1.6" opacity="0.22" strokeLinecap="round" />
+          )}
+          {/* Inner recessed bezel with top shadow lip */}
+          <rect x="288" y="402" width="128" height="84" rx="8" fill="#857769" stroke="#61554a" strokeWidth="1.2" />
+          <path d="M292,404 L412,404" stroke="#3b332c" strokeWidth="2.2" opacity="0.45" />
           {/* Dark 16:9 sharp-edged glass screen */}
           <rect x="292" y="410" width="120" height="67.5" rx="0" fill="#13100f" />
 
@@ -982,6 +1009,7 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
             d="M156,526 L156,558 Q156,568 176,568 Q196,568 196,558 L196,526 Z"
             fill="url(#mugGrad)"
           />
+          <rect x="162" y="530" width="8" height="33" rx="3" fill="url(#mugGlossGrad)" pointerEvents="none" />
           <ellipse cx="176" cy="526" rx="20" ry="6.5" fill="#f5e6d3" />
           <ellipse cx="176" cy="527" rx="16" ry="4.5" fill="#4a281a" />
           <ellipse cx="173" cy="526" rx="7" ry="1.8" fill="#70422d" opacity="0.6" />
@@ -1124,8 +1152,8 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           </g>
 
           {/* Near wooden legs & stretchers (viewer side) */}
-          <rect x="292" y="718" width="13" height="114" rx="3" fill="#4f3124" />
-          <rect x="419" y="718" width="13" height="114" rx="3" fill="#4f3124" />
+          <rect x="292" y="718" width="13" height="114" rx="3" fill="url(#chairSpindleGrad)" />
+          <rect x="419" y="718" width="13" height="114" rx="3" fill="url(#chairSpindleGrad)" />
           <line x1="298" y1="786" x2="314" y2="762" stroke="#452a1f" strokeWidth="5.5" strokeLinecap="round" />
           <line x1="425" y1="786" x2="410" y2="762" stroke="#452a1f" strokeWidth="5.5" strokeLinecap="round" />
           <line x1="298" y1="794" x2="426" y2="794" stroke="#482c20" strokeWidth="6" strokeLinecap="round" />
@@ -1133,20 +1161,21 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           {/* Higher Wooden Spindle Backrest on the VIEWER side (facing the PC!) */}
           <g filter="url(#softShadow)">
             {/* Left & right tall wooden stiles rising from the near edge of the seat */}
-            <rect x="292" y="586" width="12" height="132" rx="4" fill="#4c2f22" />
-            <rect x="420" y="586" width="12" height="132" rx="4" fill="#4c2f22" />
+            <rect x="292" y="586" width="12" height="132" rx="4" fill="url(#chairSpindleGrad)" />
+            <rect x="420" y="586" width="12" height="132" rx="4" fill="url(#chairSpindleGrad)" />
             {/* Vertical wooden spindles */}
-            <rect x="319" y="593" width="6.5" height="121" rx="3" fill="#5e3b2b" />
-            <rect x="339" y="591" width="6.5" height="123" rx="3" fill="#5e3b2b" />
-            <rect x="358.5" y="590" width="6.5" height="124" rx="3" fill="#5e3b2b" />
-            <rect x="378" y="591" width="6.5" height="123" rx="3" fill="#5e3b2b" />
-            <rect x="398" y="593" width="6.5" height="121" rx="3" fill="#5e3b2b" />
+            <rect x="319" y="593" width="6.5" height="121" rx="3" fill="url(#chairSpindleGrad)" />
+            <rect x="339" y="591" width="6.5" height="123" rx="3" fill="url(#chairSpindleGrad)" />
+            <rect x="358.5" y="590" width="6.5" height="124" rx="3" fill="url(#chairSpindleGrad)" />
+            <rect x="378" y="591" width="6.5" height="123" rx="3" fill="url(#chairSpindleGrad)" />
+            <rect x="398" y="593" width="6.5" height="121" rx="3" fill="url(#chairSpindleGrad)" />
             {/* Curved wooden crest rail */}
             <path
               d="M286,588 Q362,574 438,588 L436,602 Q362,589 288,602 Z"
               fill="#694332"
               stroke="#3b2319"
               strokeWidth="1.5"
+              filter="url(#woodGrainRealistic)"
             />
             <path d="M288,588 Q362,575 436,588" fill="none" stroke="#855642" strokeWidth="1.8" opacity="0.7" />
           </g>
@@ -1570,6 +1599,8 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
             pointerEvents="none"
           />
         )}
+        {/* Subtle cinematic camera vignette across the cabin */}
+        <rect x="0" y="0" width="1800" height="1020" fill="url(#roomVignetteGrad)" pointerEvents="none" />
       </svg>
     </div>
   );
