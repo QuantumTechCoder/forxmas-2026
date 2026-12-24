@@ -36,6 +36,7 @@ export interface HolidayCardParams {
   snow: SnowModeId;
   font: CardFontId;
   seal: CardSealId;
+  date?: string;
 }
 
 const MAX_MESSAGE_LEN = 220;
@@ -102,6 +103,26 @@ function validEnum<T extends string>(val: string | null, allowed: readonly T[], 
   return val && (allowed as readonly string[]).includes(val) ? (val as T) : fallback;
 }
 
+function parseSafeIsoDate(raw: string | null): string | undefined {
+  if (!raw) return undefined;
+  const trimmed = raw.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return undefined;
+  const parsed = new Date(`${trimmed}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return undefined;
+  return parsed.toISOString().slice(0, 10) === trimmed ? trimmed : undefined;
+}
+
+export function resolveVerifiedCardDate(
+  cardDate: string | undefined,
+  serverIsoDate: string
+): string {
+  if (!serverIsoDate) return '';
+  if (cardDate && parseSafeIsoDate(cardDate) && cardDate <= serverIsoDate) {
+    return cardDate;
+  }
+  return serverIsoDate;
+}
+
 export function parseCardParamsFromUrl(search: string): HolidayCardParams | null {
   const params = new URLSearchParams(search);
   const to = params.get('to');
@@ -123,6 +144,7 @@ export function parseCardParamsFromUrl(search: string): HolidayCardParams | null
     snow: validEnum(params.get('snow'), ['gentle', 'blizzard', 'sparkle'], 'gentle'),
     font: validEnum(params.get('font'), ['editorial', 'modern', 'script'], 'editorial'),
     seal: validEnum(params.get('seal'), ['wax', 'gold', 'pine'], 'wax'),
+    date: parseSafeIsoDate(params.get('date')),
   };
 }
 
@@ -384,6 +406,8 @@ const GiftCardShowcase: React.FC<{
   shakeTick: number;
   onShake: () => void;
 }> = ({ card, serverIsoDate, shakeTick, onShake }) => {
+  const verifiedSealDate = resolveVerifiedCardDate(card.date, serverIsoDate);
+
   return (
     <article
       className={`gift-card-showcase theme-${card.theme} font-${card.font}`}
@@ -397,7 +421,7 @@ const GiftCardShowcase: React.FC<{
         </span>
         <span className={`gift-card-seal seal-${card.seal}`}>
           <FontAwesomeIcon icon={faCertificate} />
-          <span>{serverIsoDate || 'Dec 2026'}</span>
+          <span>{verifiedSealDate || 'Verifying...'}</span>
         </span>
       </div>
 
@@ -579,8 +603,12 @@ export const GiftCardPage: React.FC<GiftCardPageProps> = ({
     params.set('snow', card.snow);
     params.set('font', card.font);
     params.set('seal', card.seal);
+    const sealDate = resolveVerifiedCardDate(card.date, serverIsoDate);
+    if (sealDate) {
+      params.set('date', sealDate);
+    }
     return `${window.location.origin}/gift?${params.toString()}`;
-  }, [card]);
+  }, [card, serverIsoDate]);
 
   const handleCopyLink = async () => {
     try {

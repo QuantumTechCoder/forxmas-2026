@@ -22,6 +22,7 @@ import { FireCanvas } from './FireCanvas';
 import { FireplaceStoneCanvas } from './FireplaceStoneCanvas';
 import { TreeCanvas } from './TreeCanvas';
 import { CrtDevtoScreen, type CrtPowerState } from './CrtDevtoScreen';
+import { SleepingKitten } from './SleepingKitten';
 
 interface CozyCabinSceneProps {
   customization: CabinCustomization;
@@ -1517,6 +1518,9 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
             </foreignObject>
           )}
         </g>
+
+        {/* ================= SLEEPING KITTEN ON RUG NEAR FIREPLACE & TABLE ================= */}
+        <SleepingKitten fireOn={fireOn} />
 
         {/* ================= PLACEHOLDER ZONES (RIGHT RUG) ================= */}
         <g aria-label="Open rug space on right for future gift box" />

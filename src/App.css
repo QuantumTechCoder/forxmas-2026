@@ -2261,3 +2261,95 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ================= SLEEPING KITTEN ANIMATIONS ================= */
+@keyframes kittenBreathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.015, 1.035);
+  }
+}
+
+.kitten-breathe {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: kittenBreathe 3.8s ease-in-out infinite;
+}
+
+@keyframes kittenTailWave {
+  0%,
+  66%,
+  100% {
+    transform: rotate(0deg);
+  }
+  74% {
+    transform: rotate(-11deg);
+  }
+  82% {
+    transform: rotate(6deg);
+  }
+  90% {
+    transform: rotate(-6deg);
+  }
+}
+
+.kitten-tail-sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform-origin: 89% 50%;
+  animation: kittenTailWave 10s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.kitten-tail-sprite.is-happy {
+  animation: kittenTailWave 2.2s ease-in-out infinite;
+}
+
+.kitten-body-sprite {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+@keyframes kittenZzz {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.8);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.72;
+  }
+  75% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-16px) translateX(5px) scale(1.08);
+    opacity: 0;
+  }
+}
+
+.kitten-zzz {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.kitten-zzz-1 {
+  animation: kittenZzz 4.2s ease-out infinite;
+}
+
+.kitten-zzz-2 {
+  animation: kittenZzz 4.2s ease-out 1.1s infinite;
+}
+
+.kitten-zzz-3 {
+  animation: kittenZzz 4.2s ease-out 2.2s infinite;
+}

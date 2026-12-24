@@ -39,9 +39,17 @@ At the center of every card sits a handcrafted SVG + `<canvas>` **Glass Snowglob
 
 ### 3. Ultra-Flexible Card Customization & Shareable `/gift` Receiver View 💌
 - **Personalize Everything**: Customize **To**, **From**, **Card Headline** (with festive presets), **Christmas Message** (`220`-char live counter), **4 Card Palettes** (*Spruce & Amber*, *Velvet Crimson*, *Starry Midnight*, *Warm Parchment*), **3 Typography Styles**, and **3 Date Seals** stamped with the server-verified `/api/calendar-day` date.
-- **Shareable URL & Receiver Mode**: Click **Copy Link** to encode every customization into a `/gift?...` URL. Opening a shared link launches directly into a full-page **Received Christmas Card** presentation with **Create Your Own Card** and **Back to Cabin** buttons.
+- **Shareable URL & Drift-Free Seal**: Click **Copy Link** to encode every customization — including the sender's `date` seal — into a `/gift?...` URL. When opened later, the card compares the URL's `date` against `/api/calendar-day` before rendering so a card sent on Dec 23 still shows its Dec 23 seal (while rejecting forged future dates), with **Create Your Own Card** and **Back to Cabin** buttons.
 
 ![Full-Page /gift Received Christmas Card View](https://raw.githubusercontent.com/QuantumTechCoder/forxmas-2026/main/assets/screenshots/part5-gift-received.png)
+
+---
+
+### 4. Photorealistic Sleeping Kitten on the Cat-Fur Rug (`SleepingKitten.tsx`) 🐱💤
+Curled up right on the warm cat-fur rug between the wooden desk and the glowing river-stone fireplace is a **photorealistic sleeping ginger-and-cream tabby kitten** with segmented body and tail sprites:
+- **Lifelike Cozy Details**: Soft tabby fur, closed sleeping eyes, tiny pink nose, tucked cream paws, subtle firelight warmth & contact shadow, gentle breathing (`kittenBreathe`), floating `Zzz`s, and a segmented fluffy tail (`kitten-tail.png`) that **lazily waves now and then** in its sleep!
+
+![Sleeping Kitten Curled Up Near the Fireplace & Desk](https://raw.githubusercontent.com/QuantumTechCoder/forxmas-2026/main/assets/screenshots/part5-sleeping-kitten.png)
 
 ---
 
