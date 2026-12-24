@@ -61,8 +61,8 @@ export const SleepingKitten: React.FC<SleepingKittenProps> = ({ fireOn }) => {
             width: '124px',
             height: '77px',
             filter: fireOn
-              ? 'url(#kittenCodeGenReal) contrast(0.95) saturate(0.9) sepia(0.18) brightness(0.92) drop-shadow(0 2px 3px rgba(15, 8, 5, 0.48))'
-              : 'url(#kittenCodeGenReal) contrast(0.94) saturate(0.8) sepia(0.12) brightness(0.8) drop-shadow(0 2px 3px rgba(10, 6, 4, 0.48))',
+              ? 'brightness(0.94) drop-shadow(0 2px 3px rgba(15, 8, 5, 0.48))'
+              : 'brightness(0.8) drop-shadow(0 2px 3px rgba(10, 6, 4, 0.48))',
           }}
         >
           <img
