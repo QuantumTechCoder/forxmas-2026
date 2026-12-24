@@ -649,6 +649,99 @@ class CozyAudioEngine {
       });
     }
   }
+
+  public async playKittenMeow() {
+    const ctx = await this.ensureContext();
+    const now = ctx.currentTime;
+    const out = this.masterGain ?? ctx.destination;
+
+    // Dual-oscillator glottal source (warm sawtooth + triangle) with pitch contour ("m-ee-a-ow")
+    const osc1 = ctx.createOscillator();
+    osc1.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(640, now);
+    osc1.frequency.exponentialRampToValueAtTime(910, now + 0.13);
+    osc1.frequency.exponentialRampToValueAtTime(760, now + 0.27);
+    osc1.frequency.exponentialRampToValueAtTime(530, now + 0.44);
+
+    const osc2 = ctx.createOscillator();
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(644, now);
+    osc2.frequency.exponentialRampToValueAtTime(916, now + 0.13);
+    osc2.frequency.exponentialRampToValueAtTime(534, now + 0.44);
+
+    // Subtle natural vocal vibrato
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    lfo.frequency.value = 6.2;
+    lfoGain.gain.value = 11;
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc1.frequency);
+    lfoGain.connect(osc2.frequency);
+
+    // Vowel formant F1 ("ee" -> "aa" -> "oo")
+    const f1 = ctx.createBiquadFilter();
+    f1.type = 'bandpass';
+    f1.Q.value = 4.2;
+    f1.frequency.setValueAtTime(840, now);
+    f1.frequency.exponentialRampToValueAtTime(1320, now + 0.16);
+    f1.frequency.exponentialRampToValueAtTime(710, now + 0.44);
+
+    // Vowel formant F2
+    const f2 = ctx.createBiquadFilter();
+    f2.type = 'bandpass';
+    f2.Q.value = 5.4;
+    f2.frequency.setValueAtTime(2200, now);
+    f2.frequency.exponentialRampToValueAtTime(2650, now + 0.14);
+    f2.frequency.exponentialRampToValueAtTime(1580, now + 0.44);
+
+    const f1Gain = ctx.createGain();
+    f1Gain.gain.value = 0.72;
+    const f2Gain = ctx.createGain();
+    f2Gain.gain.value = 0.36;
+
+    // Gentle breathy aspiration noise
+    let noiseSrc: AudioBufferSourceNode | null = null;
+    const noiseGain = ctx.createGain();
+    if (this.noiseBuffer) {
+      noiseSrc = ctx.createBufferSource();
+      noiseSrc.buffer = this.noiseBuffer;
+      const noiseFilter = ctx.createBiquadFilter();
+      noiseFilter.type = 'bandpass';
+      noiseFilter.frequency.value = 2400;
+      noiseFilter.Q.value = 1.6;
+      noiseGain.gain.setValueAtTime(0.001, now);
+      noiseGain.gain.linearRampToValueAtTime(0.045, now + 0.06);
+      noiseGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.42);
+      noiseSrc.connect(noiseFilter).connect(noiseGain);
+    }
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.24, now + 0.045);
+    env.gain.setValueAtTime(0.22, now + 0.18);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+
+    const srcMix = ctx.createGain();
+    srcMix.gain.value = 0.65;
+    osc1.connect(srcMix);
+    osc2.connect(srcMix);
+
+    srcMix.connect(f1).connect(f1Gain).connect(env);
+    srcMix.connect(f2).connect(f2Gain).connect(env);
+    if (noiseSrc) {
+      noiseGain.connect(env);
+      noiseSrc.start(now);
+      noiseSrc.stop(now + 0.48);
+    }
+    env.connect(out);
+
+    lfo.start(now);
+    osc1.start(now);
+    osc2.start(now);
+    lfo.stop(now + 0.48);
+    osc1.stop(now + 0.48);
+    osc2.stop(now + 0.48);
+  }
 }
 
 export const cozyAudio = new CozyAudioEngine();

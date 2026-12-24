@@ -1,46 +1,66 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { cozyAudio } from '../audio/cozyAudio';
+
 import kittenBodyUrl from '../assets/kitten-body.png';
 import kittenTailUrl from '../assets/kitten-tail.png';
 
 interface SleepingKittenProps {
   fireOn: boolean;
+  onPet?: () => void;
 }
 
-export const SleepingKitten: React.FC<SleepingKittenProps> = ({ fireOn }) => {
-  const [petted, setPetted] = useState(false);
+export const SleepingKitten: React.FC<SleepingKittenProps> = ({ fireOn, onPet }) => {
+  const [awake, setAwake] = useState(false);
+  const [meowTick, setMeowTick] = useState(0);
+  const awakeTimerRef = useRef<number | null>(null);
 
-  const handlePet = (e: React.MouseEvent) => {
+  useEffect(() => {
+    return () => {
+      if (awakeTimerRef.current !== null) {
+        window.clearTimeout(awakeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerMeow = (e: React.MouseEvent) => {
+    e.preventDefault();
     e.stopPropagation();
-    setPetted(true);
-    window.setTimeout(() => setPetted(false), 1800);
+    setAwake(true);
+    setMeowTick((t) => t + 1);
+    onPet?.();
+    cozyAudio.playKittenMeow().catch(() => {});
+
+    if (awakeTimerRef.current !== null) {
+      window.clearTimeout(awakeTimerRef.current);
+    }
+    awakeTimerRef.current = window.setTimeout(() => {
+      setAwake(false);
+      awakeTimerRef.current = null;
+    }, 2400);
   };
 
   return (
     <g
       transform="translate(678, 662)"
       className="interactive-zone"
-      onClick={handlePet}
-      aria-label="Photorealistic sleeping kitten curled up on the rug near the fireplace and desk"
+      onClick={triggerMeow}
+      onContextMenu={triggerMeow}
+      role="button"
+      tabIndex={0}
+      aria-label="Sleeping ginger kitten on the rug. Click or right-click to pet and hear it meow."
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerMeow(e as unknown as React.MouseEvent);
+        }
+      }}
     >
       <defs>
-        {/* Subtle painterly/procedural shader pass so the kitten matches the code-generated cabin */}
-        <filter id="kittenCodeGenReal" x="-5%" y="-5%" width="110%" height="110%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="0.45" result="softened" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="furNoise" />
-          <feColorMatrix
-            type="matrix"
-            values="0 0 0 0 0.9  0 0 0 0 0.65  0 0 0 0 0.42  0 0 0 0.12 0"
-            in="furNoise"
-            result="warmGrain"
-          />
-          <feComposite in="warmGrain" in2="softened" operator="atop" result="grained" />
-          <feBlend mode="soft-light" in="softened" in2="grained" result="blended" />
-          <feComponentTransfer in="blended">
-            <feFuncR type="discrete" tableValues="0 0.06 0.13 0.21 0.29 0.37 0.46 0.55 0.64 0.73 0.82 0.91 1" />
-            <feFuncG type="discrete" tableValues="0 0.06 0.13 0.21 0.29 0.37 0.46 0.55 0.64 0.73 0.82 0.91 1" />
-            <feFuncB type="discrete" tableValues="0 0.06 0.13 0.21 0.29 0.37 0.46 0.55 0.64 0.73 0.82 0.91 1" />
-          </feComponentTransfer>
-        </filter>
+        <radialGradient id="kittenOpenEyeIris" cx="45%" cy="42%" r="58%">
+          <stop offset="0%" stopColor="#a3c96e" />
+          <stop offset="55%" stopColor="#6c9442" />
+          <stop offset="100%" stopColor="#2f471d" />
+        </radialGradient>
       </defs>
 
       {/* Soft natural contact shadow on the cat-fur rug */}
@@ -69,7 +89,7 @@ export const SleepingKitten: React.FC<SleepingKittenProps> = ({ fireOn }) => {
             src={kittenTailUrl}
             alt=""
             draggable={false}
-            className={`kitten-tail-sprite ${petted ? 'is-happy' : ''}`}
+            className={`kitten-tail-sprite ${awake ? 'is-happy' : ''}`}
           />
           <img
             src={kittenBodyUrl}
@@ -92,18 +112,79 @@ export const SleepingKitten: React.FC<SleepingKittenProps> = ({ fireOn }) => {
         </div>
       </foreignObject>
 
-      {/* Subtle peaceful floating Zzz */}
-      <g pointerEvents="none" fill="#ffe4b8" fontFamily="system-ui, sans-serif" fontWeight="700">
-        <text x="38" y="15" fontSize="6.5" className="kitten-zzz kitten-zzz-1">
-          z
-        </text>
-        <text x="45" y="8" fontSize="7.8" className="kitten-zzz kitten-zzz-2">
-          z
-        </text>
-        <text x="53" y="0" fontSize="9" className="kitten-zzz kitten-zzz-3">
-          Z
-        </text>
-      </g>
+      {/* Open realistic emerald-amber kitten eyes when petted / meowing */}
+      {awake && (
+        <g pointerEvents="none" className="kitten-open-eyes">
+          {/* Left eye (angled slightly with kitten's tilted head) */}
+          <g transform="translate(27.5, 36.2) rotate(-14)">
+            <ellipse cx="0" cy="0" rx="4.2" ry="3.1" fill="#2a160c" />
+            <ellipse cx="0" cy="0" rx="3.5" ry="2.6" fill="url(#kittenOpenEyeIris)" />
+            <ellipse cx="0.2" cy="0.1" rx="1.6" ry="2.2" fill="#120b08" />
+            <circle cx="-1.1" cy="-0.9" r="0.95" fill="#ffffff" opacity="0.95" />
+            <circle cx="1.2" cy="0.8" r="0.45" fill="#ffffff" opacity="0.6" />
+          </g>
+          {/* Right eye */}
+          <g transform="translate(42.5, 33.4) rotate(-14)">
+            <ellipse cx="0" cy="0" rx="4.0" ry="3.0" fill="#2a160c" />
+            <ellipse cx="0" cy="0" rx="3.3" ry="2.5" fill="url(#kittenOpenEyeIris)" />
+            <ellipse cx="0.1" cy="0.1" rx="1.5" ry="2.1" fill="#120b08" />
+            <circle cx="-1.0" cy="-0.9" r="0.9" fill="#ffffff" opacity="0.95" />
+            <circle cx="1.1" cy="0.8" r="0.45" fill="#ffffff" opacity="0.6" />
+          </g>
+        </g>
+      )}
+
+      {/* Heart SVG + "Meow" bubble when awake, otherwise peaceful floating Zzz */}
+      {awake ? (
+        <g key={meowTick} pointerEvents="none">
+          {/* Cozy "Meow" speech pill */}
+          <g transform="translate(6, -18)" className="kitten-meow-bubble">
+            <rect
+              x="0"
+              y="0"
+              width="42"
+              height="16"
+              rx="8"
+              fill="rgba(28, 20, 18, 0.88)"
+              stroke="#ffb347"
+              strokeWidth="0.9"
+            />
+            <polygon points="18,16 23,16 20,21" fill="rgba(28, 20, 18, 0.88)" />
+            <text
+              x="21"
+              y="10.8"
+              textAnchor="middle"
+              fill="#ffe4b8"
+              fontSize="7.8"
+              fontWeight="700"
+              fontFamily="system-ui, sans-serif"
+            >
+              Meow
+            </text>
+          </g>
+
+          {/* Floating Heart SVG instead of Zzz */}
+          <path
+            d="M52,-4 C52,-7.5 47,-9.5 44.5,-6.5 C42,-9.5 37,-7.5 37,-4 C37,0 44.5,5 44.5,5 C44.5,5 52,0 52,-4 Z"
+            fill="#e65353"
+            stroke="#ffd4c4"
+            strokeWidth="0.6"
+            className="kitten-heart-float"
+          />
+        </g>
+      ) : (
+        <g pointerEvents="none" fill="#ffe4b8" fontFamily="system-ui, sans-serif" fontWeight="700">
+          <text x="38" y="15" fontSize="6.5" className="kitten-zzz kitten-zzz-1">
+            z
+          </text>
+          <text x="45" y="8" fontSize="7.8" className="kitten-zzz kitten-zzz-2">
+            z
+          </text>
+          <text x="53" y="0" fontSize="9" className="kitten-zzz kitten-zzz-3">
+            Z
+          </text>
+        </g>
+      )}
     </g>
   );
 };

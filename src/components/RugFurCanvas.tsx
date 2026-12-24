@@ -5,6 +5,7 @@ import type { RugTheme } from '../types/cabinThemes';
 interface RugFurCanvasProps {
   weather: WeatherMode;
   rugTheme: RugTheme;
+  hyperRealistic?: boolean;
   onReady?: () => void;
 }
 
@@ -104,7 +105,12 @@ const RUG_PALETTES: Record<
   },
 };
 
-export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, rugTheme, onReady }) => {
+export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({
+  weather,
+  rugTheme,
+  hyperRealistic = false,
+  onReady,
+}) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const weatherRef = useRef<WeatherMode>(weather);
   const onReadyRef = useRef(onReady);
@@ -191,23 +197,37 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, rugTheme, o
       }
     };
 
-    for (let i = 0; i < 7200; i++) {
+    const shadowLoops = hyperRealistic ? 11500 : 7200;
+    for (let i = 0; i < shadowLoops; i++) {
       const x = rng() * W;
       const y = rng() * H;
       const depth = y / H;
       const angle = -Math.PI * 0.5 + (rng() - 0.5) * 2.4;
       const len = (16 + rng() * 18) * (0.72 + depth * 0.52);
-      drawFurLock(octx, x, y, angle, len, 0.7, 7, pal.shadow);
+      drawFurLock(octx, x, y, angle, len, 0.7, hyperRealistic ? 9 : 7, pal.shadow);
     }
 
-    for (let i = 0; i < 10200; i++) {
+    const midLoops = hyperRealistic ? 17500 : 10200;
+    for (let i = 0; i < midLoops; i++) {
       const x = rng() * W;
       const y = rng() * H;
       const depth = y / H;
       const clumpAngle =
         -Math.PI * 0.45 + Math.sin(x * 0.014) * 0.75 + Math.cos(y * 0.02) * 0.55 + (rng() - 0.5) * 0.9;
       const len = (17 + rng() * 20) * (0.7 + depth * 0.55);
-      drawFurLock(octx, x, y, clumpAngle, len, 0.58, 7, pal.mid);
+      drawFurLock(octx, x, y, clumpAngle, len, 0.58, hyperRealistic ? 9 : 7, pal.mid);
+    }
+
+    if (hyperRealistic) {
+      // Extra silky micro-sheen tufts for 10x hyper-realistic plushness
+      for (let i = 0; i < 6500; i++) {
+        const x = rng() * W;
+        const y = rng() * H;
+        const depth = y / H;
+        const angle = -Math.PI * 0.48 + Math.sin(x * 0.02) * 0.65 + (rng() - 0.5) * 0.6;
+        const len = (12 + rng() * 14) * (0.75 + depth * 0.5);
+        drawFurLock(octx, x, y, angle, len, 0.42, 5, pal.light);
+      }
     }
 
     const rootedFibers: RootedFiber[] = [];
@@ -434,7 +454,7 @@ export const RugFurCanvas: React.FC<RugFurCanvasProps> = ({ weather, rugTheme, o
 
     frameId = requestAnimationFrame(render);
     return () => cancelAnimationFrame(frameId);
-  }, [rugTheme]);
+  }, [rugTheme, hyperRealistic]);
 
   return (
     <canvas

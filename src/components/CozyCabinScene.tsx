@@ -7,6 +7,7 @@ import {
   faMugHot,
   faTree,
   faFire,
+  faHeart,
 } from '@fortawesome/free-solid-svg-icons';
 import { FirewoodLogIcon } from './CustomIcons';
 import type { WeatherMode } from '../audio/cozyAudio';
@@ -109,6 +110,20 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
   const bootTimerRef = useRef<number | null>(null);
   const crtBezelRef = useRef<SVGRectElement | null>(null);
   const [chairTransform, setChairTransform] = useState<string>('none');
+  const [petCount, setPetCount] = useState(0);
+  const [easterEggToast, setEasterEggToast] = useState(false);
+  const ultraRealEasterEgg = petCount >= 15;
+
+  const handleKittenPet = () => {
+    setPetCount((prev) => {
+      const next = prev + 1;
+      if (next === 15) {
+        setEasterEggToast(true);
+        window.setTimeout(() => setEasterEggToast(false), 4800);
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!chairView) {
@@ -238,6 +253,19 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
             />
             <feComposite in="woodTone" in2="SourceGraphic" operator="atop" result="grained" />
             <feBlend mode="multiply" in="SourceGraphic" in2="grained" />
+          </filter>
+
+          {/* 10x Hyper-realistic cathedral walnut grain unlocked by 15-pet Easter egg */}
+          <filter id="ultraWoodGrain" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.015 0.34" numOctaves="5" seed="29" result="fineGrain" />
+            <feColorMatrix
+              type="matrix"
+              values="0.30 0 0 0 0.05  0.19 0 0 0 0.025  0.12 0 0 0 0.01  0 0 0 0.45 0"
+              in="fineGrain"
+              result="grainTone"
+            />
+            <feComposite in="grainTone" in2="SourceGraphic" operator="atop" result="masked" />
+            <feBlend mode="multiply" in="SourceGraphic" in2="masked" />
           </filter>
 
           {/* Subtle organic surface grain */}
@@ -438,7 +466,12 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
         <g aria-label="Wall-to-wall realistic fluffy cat-fur rug with colored-fur cat motifs">
           <g clipPath="url(#floorRugClip)">
             <foreignObject x="0" y="610" width="1800" height="410">
-              <RugFurCanvas weather={weather} rugTheme={rug} onReady={onRugReady} />
+              <RugFurCanvas
+                weather={weather}
+                rugTheme={rug}
+                hyperRealistic={ultraRealEasterEgg}
+                onReady={onRugReady}
+              />
             </foreignObject>
           </g>
 
@@ -669,8 +702,16 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           <polygon
             points="122,494 616,494 646,598 88,598"
             fill="url(#deskTopGrad)"
-            filter="url(#woodGrainRealistic)"
+            filter={ultraRealEasterEgg ? 'url(#ultraWoodGrain)' : 'url(#woodGrainRealistic)'}
           />
+          {ultraRealEasterEgg && (
+            <g stroke="#29160e" fill="none" opacity="0.34" pointerEvents="none">
+              <path d="M126,510 Q280,502 440,514 T620,512" strokeWidth="1.2" />
+              <path d="M114,536 Q260,546 430,532 T632,542" strokeWidth="1.1" />
+              <path d="M102,566 Q290,554 470,570 T640,564" strokeWidth="1.2" />
+              <path d="M96,584 Q240,578 390,588 T644,584" strokeWidth="1.0" />
+            </g>
+          )}
           {/* Subtle satin varnish specular highlight on desktop */}
           <polygon
             points="142,498 596,498 624,565 112,565"
@@ -1581,7 +1622,16 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
         </g>
 
         {/* ================= SLEEPING KITTEN ON RUG NEAR FIREPLACE & TABLE ================= */}
-        <SleepingKitten fireOn={fireOn} />
+        <SleepingKitten fireOn={fireOn} onPet={handleKittenPet} />
+
+        {easterEggToast && (
+          <foreignObject x="550" y="592" width="340" height="38" pointerEvents="none">
+            <div className="easter-egg-toast">
+              <FontAwesomeIcon icon={faHeart} />
+              <span>15 Pets! Ultra-Realistic Desk &amp; Carpet Unlocked</span>
+            </div>
+          </foreignObject>
+        )}
 
         {/* ================= PLACEHOLDER ZONES (RIGHT RUG) ================= */}
         <g aria-label="Open rug space on right for future gift box" />
