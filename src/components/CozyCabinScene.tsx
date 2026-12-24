@@ -227,6 +227,19 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
         aria-label="Forxé Cozy Cabin interactive 3D Christmas room"
       >
         <defs>
+          {/* Procedural hardwood grain filter for desk, mantel & window sill */}
+          <filter id="woodGrainRealistic" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.025 0.26" numOctaves="4" seed="11" result="woodNoise" />
+            <feColorMatrix
+              type="matrix"
+              values="0.22 0 0 0 0.08  0.14 0 0 0 0.04  0.10 0 0 0 0.02  0 0 0 0.28 0"
+              in="woodNoise"
+              result="woodTone"
+            />
+            <feComposite in="woodTone" in2="SourceGraphic" operator="atop" result="grained" />
+            <feBlend mode="multiply" in="SourceGraphic" in2="grained" />
+          </filter>
+
           {/* Subtle organic surface grain */}
           <filter id="subtleGrain" x="0%" y="0%" width="100%" height="100%">
             <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" result="noise" />
@@ -292,34 +305,38 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
             <stop offset="100%" stopColor="#7ba4de" stopOpacity="0" />
           </linearGradient>
 
-          {/* 3D Desk wood gradients */}
+          {/* 3D Desk wood gradients (satin walnut catching moonlight & firelight) */}
           <linearGradient id="deskTopGrad" x1="0" y1="0" x2="1" y2="0.8">
-            <stop offset="0%" stopColor="#6f4635" />
-            <stop offset="48%" stopColor="#5b382a" />
-            <stop offset="100%" stopColor="#472b20" />
+            <stop offset="0%" stopColor="#6a4231" />
+            <stop offset="38%" stopColor="#754a37" />
+            <stop offset="76%" stopColor="#5d392a" />
+            <stop offset="100%" stopColor="#462a1e" />
           </linearGradient>
 
           <linearGradient id="deskFrontGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#4f3023" />
-            <stop offset="100%" stopColor="#321e16" />
+            <stop offset="0%" stopColor="#543325" />
+            <stop offset="100%" stopColor="#2e1a13" />
           </linearGradient>
 
           {/* 3D CRT Monitor gradients */}
           <linearGradient id="crtRearGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#b3a494" />
-            <stop offset="100%" stopColor="#85786a" />
+            <stop offset="0%" stopColor="#bfb0a0" />
+            <stop offset="65%" stopColor="#948678" />
+            <stop offset="100%" stopColor="#6b6055" />
           </linearGradient>
 
-          <linearGradient id="crtFaceGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#dfd3c5" />
-            <stop offset="100%" stopColor="#b8a998" />
+          <linearGradient id="crtFaceGrad" x1="0" y1="0" x2="0.2" y2="1">
+            <stop offset="0%" stopColor="#ebe0d3" />
+            <stop offset="55%" stopColor="#d4c6b6" />
+            <stop offset="100%" stopColor="#ad9e8d" />
           </linearGradient>
 
-          {/* 3D Mug shading */}
+          {/* 3D Mug shading (glossy ceramic glaze) */}
           <linearGradient id="mugGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#e8825a" />
-            <stop offset="45%" stopColor="#d96b43" />
-            <stop offset="100%" stopColor="#964225" />
+            <stop offset="0%" stopColor="#f09169" />
+            <stop offset="28%" stopColor="#df7249" />
+            <stop offset="72%" stopColor="#bd522e" />
+            <stop offset="100%" stopColor="#85371e" />
           </linearGradient>
 
           {/* 3D Stone shading */}
@@ -564,8 +581,8 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           </g>
 
           {/* 3D Protruding Window Sill */}
-          <polygon points="184,368 516,368 526,384 174,384" fill="#6b4738" />
-          <rect x="174" y="384" width="352" height="14" rx="4" fill="#4b3024" />
+          <polygon points="184,368 516,368 526,384 174,384" fill="#6b4738" filter="url(#woodGrainRealistic)" />
+          <rect x="174" y="384" width="352" height="14" rx="4" fill="#4b3024" filter="url(#woodGrainRealistic)" />
           <polygon points="178,398 522,398 516,408 184,408" fill="#0d0807" opacity="0.55" />
 
           {/* Cute pine garland over window */}
@@ -627,12 +644,27 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           <rect x="100" y="616" width="22" height="148" rx="4" fill="#462b20" />
           <rect x="612" y="616" width="22" height="148" rx="4" fill="#462b20" />
 
-          {/* 3D Perspective Desktop Surface */}
+          {/* 3D Perspective Desktop Surface with Procedural Hardwood Grain */}
           <polygon
             points="122,494 616,494 646,598 88,598"
             fill="url(#deskTopGrad)"
-            filter="url(#subtleGrain)"
+            filter="url(#woodGrainRealistic)"
           />
+          {/* Subtle satin varnish specular highlight on desktop */}
+          <polygon
+            points="142,498 596,498 624,565 112,565"
+            fill="#ffffff"
+            opacity="0.035"
+            pointerEvents="none"
+          />
+          {fireOn && (
+            <polygon
+              points="440,494 616,494 646,598 460,598"
+              fill="#ffb347"
+              opacity="0.07"
+              pointerEvents="none"
+            />
+          )}
           <g stroke="#3d241a" strokeWidth="1.2" opacity="0.35">
             <line x1="188" y1="494" x2="166" y2="598" />
             <line x1="288" y1="494" x2="280" y2="598" />
@@ -641,8 +673,8 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           </g>
 
           {/* Front beveled tabletop thickness */}
-          <rect x="88" y="598" width="558" height="18" rx="4" fill="url(#deskFrontGrad)" />
-          <line x1="88" y1="598" x2="646" y2="598" stroke="#855642" strokeWidth="2" />
+          <rect x="88" y="598" width="558" height="18" rx="4" fill="url(#deskFrontGrad)" filter="url(#woodGrainRealistic)" />
+          <line x1="88" y1="598" x2="646" y2="598" stroke="#9c6852" strokeWidth="2" />
         </g>
 
         {/* Perspective Desk Mat (Pine Green) */}
@@ -1254,8 +1286,8 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           </g>
 
           {/* 3D Heavy Timber Mantelpiece */}
-          <polygon points="764,324 1096,324 1110,344 750,344" fill="#6b4637" />
-          <rect x="750" y="344" width="360" height="20" rx="4" fill="#472d22" filter="url(#softShadow)" />
+          <polygon points="764,324 1096,324 1110,344 750,344" fill="#6b4637" filter="url(#woodGrainRealistic)" />
+          <rect x="750" y="344" width="360" height="20" rx="4" fill="#472d22" filter="url(#woodGrainRealistic)" />
           <line x1="750" y1="344" x2="1110" y2="344" stroke="#7c5241" strokeWidth="1.5" />
 
           {/* Lush Pine Garland with Twinkling Fairy Lights on Mantel */}

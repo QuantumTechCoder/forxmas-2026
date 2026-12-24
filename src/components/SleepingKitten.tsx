@@ -17,31 +17,31 @@ export const SleepingKitten: React.FC<SleepingKittenProps> = ({ fireOn }) => {
 
   return (
     <g
-      transform="translate(664, 646)"
+      transform="translate(678, 662)"
       className="interactive-zone"
       onClick={handlePet}
       aria-label="Photorealistic sleeping kitten curled up on the rug near the fireplace and desk"
     >
       {/* Soft natural contact shadow on the cat-fur rug */}
-      <ellipse cx="74" cy="84" rx="68" ry="15" fill="#120a07" opacity="0.48" />
-      <ellipse cx="72" cy="82" rx="54" ry="10" fill="#090504" opacity="0.34" />
+      <ellipse cx="62" cy="69" rx="56" ry="12" fill="#120a07" opacity="0.5" />
+      <ellipse cx="60" cy="67" rx="44" ry="8.5" fill="#090504" opacity="0.36" />
 
       {/* Warm firelight bounce on the rug beside the kitten */}
       {fireOn && (
-        <ellipse cx="96" cy="83" rx="58" ry="13" fill="#ffb347" opacity="0.16" />
+        <ellipse cx="78" cy="68" rx="48" ry="11" fill="#ffb347" opacity="0.18" />
       )}
 
-      {/* Photorealistic Kitten Body + Segmented Waving Tail */}
-      <foreignObject x="0" y="0" width="152" height="94">
+      {/* Slightly stylized & cabin-color-graded photorealistic kitten + segmented waving tail */}
+      <foreignObject x="0" y="0" width="124" height="77">
         <div
           className="kitten-breathe"
           style={{
             position: 'relative',
-            width: '152px',
-            height: '94px',
+            width: '124px',
+            height: '77px',
             filter: fireOn
-              ? 'brightness(0.96) saturate(1.06) drop-shadow(0 2px 4px rgba(15, 8, 5, 0.45))'
-              : 'brightness(0.84) saturate(0.92) drop-shadow(0 2px 4px rgba(10, 6, 4, 0.45))',
+              ? 'contrast(0.95) saturate(0.92) sepia(0.16) brightness(0.93) drop-shadow(0 2px 3px rgba(15, 8, 5, 0.48))'
+              : 'contrast(0.94) saturate(0.82) sepia(0.1) brightness(0.8) drop-shadow(0 2px 3px rgba(10, 6, 4, 0.48))',
           }}
         >
           <img
@@ -56,18 +56,31 @@ export const SleepingKitten: React.FC<SleepingKittenProps> = ({ fireOn }) => {
             draggable={false}
             className="kitten-body-sprite"
           />
+          {/* Subtle warm firelight rim overlay so the fur catches the cabin hearth */}
+          {fireOn && (
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background:
+                  'radial-gradient(circle at 82% 38%, rgba(255, 179, 71, 0.16), transparent 58%)',
+                mixBlendMode: 'screen',
+                pointerEvents: 'none',
+              }}
+            />
+          )}
         </div>
       </foreignObject>
 
       {/* Subtle peaceful floating Zzz */}
       <g pointerEvents="none" fill="#ffe4b8" fontFamily="system-ui, sans-serif" fontWeight="700">
-        <text x="48" y="18" fontSize="7" className="kitten-zzz kitten-zzz-1">
+        <text x="38" y="15" fontSize="6.5" className="kitten-zzz kitten-zzz-1">
           z
         </text>
-        <text x="56" y="10" fontSize="8.5" className="kitten-zzz kitten-zzz-2">
+        <text x="45" y="8" fontSize="7.8" className="kitten-zzz kitten-zzz-2">
           z
         </text>
-        <text x="65" y="1" fontSize="10" className="kitten-zzz kitten-zzz-3">
+        <text x="53" y="0" fontSize="9" className="kitten-zzz kitten-zzz-3">
           Z
         </text>
       </g>
