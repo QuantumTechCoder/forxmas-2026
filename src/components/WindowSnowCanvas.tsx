@@ -7,6 +7,7 @@ interface WindowSnowCanvasProps {
   windowScene: WindowSceneTheme;
   timeOfDay: TimeOfDayTheme;
   shootingStarTick?: number;
+  fireworksActive?: boolean;
 }
 
 interface Snowflake {
@@ -41,12 +42,18 @@ export const WindowSnowCanvas: React.FC<WindowSnowCanvasProps> = ({
   windowScene,
   timeOfDay,
   shootingStarTick = 0,
+  fireworksActive = false,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const weatherRef = useRef<WeatherMode>(weather);
   const sceneRef = useRef<WindowSceneTheme>(windowScene);
   const timeRef = useRef<TimeOfDayTheme>(timeOfDay);
   const manualStarRef = useRef(0);
+  const fireworksRef = useRef(fireworksActive);
+
+  useEffect(() => {
+    fireworksRef.current = fireworksActive;
+  }, [fireworksActive]);
 
   useEffect(() => {
     if (shootingStarTick > 0) {
@@ -248,6 +255,35 @@ export const WindowSnowCanvas: React.FC<WindowSnowCanvasProps> = ({
         shootingStar.y += shootingStar.vy;
         shootingStar.life -= 0.035;
         if (shootingStar.life <= 0) shootingStar = null;
+      }
+
+      // Window Fireworks Display (triggered by Schrödinger's Secret Santa)
+      if (fireworksRef.current) {
+        const colors = ['#ffb347', '#ff6b6b', '#8ce0b3', '#9fd3ff', '#ffe494'];
+        for (let b = 0; b < 3; b++) {
+          const cycle = (tick + b * 29) % 88;
+          const bx = 56 + ((b * 83 + Math.floor((tick + b * 29) / 88) * 47) % 168);
+          const by = 44 + ((b * 37 + Math.floor((tick + b * 29) / 88) * 23) % 88);
+          const progress = cycle / 88;
+          const col = colors[(b + Math.floor((tick + b * 29) / 88)) % colors.length];
+          if (progress < 0.78) {
+            const p = progress / 0.78;
+            const alpha = (1 - p) * 0.92;
+            const maxR = 26 + (b % 2) * 10;
+            for (let s = 0; s < 14; s++) {
+              const ang = (s / 14) * Math.PI * 2 + b * 0.4;
+              const dist = p * maxR;
+              const sx = bx + Math.cos(ang) * dist;
+              const sy = by + Math.sin(ang) * dist + p * p * 10;
+              ctx.globalAlpha = alpha;
+              ctx.fillStyle = col;
+              ctx.beginPath();
+              ctx.arc(sx, sy, 1.8 * (1 - p * 0.4), 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+          }
+        }
       }
 
       // Distant snowy hills

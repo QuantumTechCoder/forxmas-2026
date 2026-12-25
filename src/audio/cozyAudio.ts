@@ -742,6 +742,65 @@ class CozyAudioEngine {
     osc1.stop(now + 0.48);
     osc2.stop(now + 0.48);
   }
+
+  public async playGiftUnwrapBurst() {
+    const ctx = await this.ensureContext();
+    const now = ctx.currentTime;
+    const out = this.masterGain ?? ctx.destination;
+
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+    notes.forEach((f, idx) => {
+      const start = now + idx * 0.055;
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, start);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(0.14, start + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.85);
+
+      osc.connect(g).connect(out);
+      osc.start(start);
+      osc.stop(start + 0.9);
+    });
+  }
+
+  public async playCozyChordProgression() {
+    const ctx = await this.ensureContext();
+    const now = ctx.currentTime;
+    const out = this.masterGain ?? ctx.destination;
+
+    // Warm jazz-holiday lo-fi progression: Cmaj9 -> Am9 -> Fmaj7 -> G6
+    const chords = [
+      [261.63, 329.63, 392.0, 493.88, 587.33],
+      [220.0, 261.63, 329.63, 392.0, 493.88],
+      [174.61, 220.0, 261.63, 329.63, 392.0],
+      [196.0, 246.94, 293.66, 329.63, 440.0],
+    ];
+
+    chords.forEach((chord, cIdx) => {
+      const start = now + cIdx * 0.88;
+      chord.forEach((freq, nIdx) => {
+        const osc = ctx.createOscillator();
+        osc.type = nIdx === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1600, start);
+
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.linearRampToValueAtTime(0.055, start + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + 0.95);
+
+        osc.connect(filter).connect(g).connect(out);
+        osc.start(start + nIdx * 0.02);
+        osc.stop(start + 1.0);
+      });
+    });
+  }
 }
 
 export const cozyAudio = new CozyAudioEngine();

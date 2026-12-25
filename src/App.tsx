@@ -5,6 +5,7 @@ import { CozyCabinScene } from './components/CozyCabinScene';
 import { SoundMixerModal, type ChannelState } from './components/SoundMixerModal';
 import { CustomizePill } from './components/CustomizePill';
 import { AdventCalendarModal } from './components/AdventCalendarModal';
+import { QuantumGiftModal } from './components/QuantumGiftModal';
 import {
   GiftCardPage,
   parseCardParamsFromUrl,
@@ -32,6 +33,8 @@ export function App() {
   const [customization, setCustomization] = useState<CabinCustomization>(DEFAULT_CUSTOMIZATION);
   const [adventEffects, setAdventEffects] = useState<AdventCabinEffects>(DEFAULT_ADVENT_EFFECTS);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [quantumGiftOpen, setQuantumGiftOpen] = useState(false);
+  const [fireworksLeftSec, setFireworksLeftSec] = useState(0);
   const [mixerOpen, setMixerOpen] = useState(false);
   const [masterMuted, setMasterMuted] = useState(false);
   const [chairView, setChairView] = useState(false);
@@ -95,15 +98,23 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (fireworksLeftSec <= 0) return;
+    const t = window.setTimeout(() => {
+      setFireworksLeftSec((s) => Math.max(0, s - 1));
+    }, 1000);
+    return () => window.clearTimeout(t);
+  }, [fireworksLeftSec]);
+
+  useEffect(() => {
     if (!chairView) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !calendarOpen && !mixerOpen && !onGiftPage) {
+      if (e.key === 'Escape' && !calendarOpen && !mixerOpen && !quantumGiftOpen && !onGiftPage) {
         setChairView(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [chairView, calendarOpen, mixerOpen, onGiftPage]);
+  }, [chairView, calendarOpen, mixerOpen, quantumGiftOpen, onGiftPage]);
 
   useEffect(() => {
     const fallback = window.setTimeout(() => {
@@ -357,6 +368,8 @@ export function App() {
         onOpenMixer={() => setMixerOpen(true)}
         chairView={chairView}
         onSetChairView={setChairView}
+        fireworksActive={fireworksLeftSec > 0}
+        onOpenQuantumGift={() => setQuantumGiftOpen(true)}
         onWallReady={() => setWallReady(true)}
         onRugReady={() => setRugReady(true)}
       />
@@ -370,6 +383,14 @@ export function App() {
         onMarkOpened={handleMarkOpened}
         effects={adventEffects}
         onUpdateEffects={handleUpdateEffects}
+      />
+
+      <QuantumGiftModal
+        isOpen={quantumGiftOpen}
+        onClose={() => setQuantumGiftOpen(false)}
+        serverIsoDate={serverIsoDate}
+        fireworksLeftSec={fireworksLeftSec}
+        onTriggerFireworks={() => setFireworksLeftSec(15)}
       />
 
       {/* Cozy Loading Screen while Spruce Walls & Fur Rug bake */}

@@ -2426,3 +2426,216 @@
 .easter-egg-toast svg {
   color: #e65353;
 }
+
+/* ================= SCHRÖDINGER'S SECRET SANTA QUANTUM GIFT ================= */
+@keyframes quantumFloat {
+  0%,
+  100% {
+    transform: translateY(0) scale(0.95);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(-6px) scale(1.1);
+    opacity: 0.95;
+  }
+}
+
+.quantum-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.quantum-sparkle-1 {
+  animation: quantumFloat 3.1s ease-in-out infinite;
+}
+
+.quantum-sparkle-2 {
+  animation: quantumFloat 2.7s ease-in-out 0.8s infinite;
+}
+
+.quantum-sparkle-3 {
+  animation: quantumFloat 3.4s ease-in-out 1.5s infinite;
+}
+
+.qgift-modal {
+  width: min(520px, 95vw);
+  position: relative;
+  overflow: visible;
+}
+
+.qgift-wrapped-stage,
+.qgift-revealed-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.qgift-superposition-note {
+  margin: 0;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  max-width: 400px;
+}
+
+.qgift-box-svg {
+  width: 220px;
+  height: 180px;
+  display: block;
+}
+
+.qgift-draggable-bow {
+  cursor: grab;
+  touch-action: none;
+}
+
+.qgift-draggable-bow:active {
+  cursor: grabbing;
+}
+
+.qgift-progress-track {
+  width: 220px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.qgift-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #8ce0b3, #ffbe55);
+  transition: width 0.05s linear;
+}
+
+.qgift-observe-btn {
+  user-select: none;
+  touch-action: none;
+}
+
+.qgift-keepsake-card {
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(16, 11, 10, 0.72);
+  border: 1px solid rgba(255, 190, 85, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.qgift-outcome-title {
+  margin: 0;
+  font-size: 1.02rem;
+  color: #ffbe55;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qgift-toy-box {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.qgift-game-hud {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.86rem;
+  color: #f5e6d3;
+}
+
+.qgift-game-canvas {
+  width: 100%;
+  max-width: 360px;
+  border-radius: 12px;
+  border: 1px solid rgba(140, 224, 179, 0.32);
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.qgift-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.qgift-badge-input-row {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.qgift-badge-svg {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.qgift-download-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.qgift-fortune-card {
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.qgift-fortune-quote {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: #fbf2e6;
+  font-style: italic;
+}
+
+.qgift-fortune-meta {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #8ce0b3;
+}
+
+@keyframes qgiftBurst {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) scale(0.2);
+    opacity: 0;
+  }
+}
+
+.qgift-burst-layer {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.qgift-burst-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  animation: qgiftBurst 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
