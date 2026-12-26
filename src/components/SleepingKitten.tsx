@@ -109,30 +109,39 @@ export const SleepingKitten: React.FC<SleepingKittenProps> = ({ fireOn, onPet })
               }}
             />
           )}
+          {/* Open realistic emerald-amber kitten eyes when petted / meowing (inside .kitten-breathe so they stay locked to eyelids) */}
+          {awake && (
+            <svg
+              viewBox="0 0 124 77"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                pointerEvents: 'none',
+              }}
+              className="kitten-open-eyes"
+            >
+              {/* Left eye (angled with kitten's tilted head, centered over closed eyelid) */}
+              <g transform="translate(27.0, 40.2) rotate(-20)">
+                <ellipse cx="0" cy="0" rx="4.2" ry="2.8" fill="#2a160c" />
+                <ellipse cx="0" cy="0" rx="3.5" ry="2.3" fill="url(#kittenOpenEyeIris)" />
+                <ellipse cx="0.2" cy="0.1" rx="1.4" ry="2.0" fill="#120b08" />
+                <circle cx="-1.1" cy="-0.8" r="0.9" fill="#ffffff" opacity="0.95" />
+                <circle cx="1.1" cy="0.7" r="0.45" fill="#ffffff" opacity="0.6" />
+              </g>
+              {/* Right eye */}
+              <g transform="translate(44.2, 35.8) rotate(-20)">
+                <ellipse cx="0" cy="0" rx="3.9" ry="2.7" fill="#2a160c" />
+                <ellipse cx="0" cy="0" rx="3.2" ry="2.2" fill="url(#kittenOpenEyeIris)" />
+                <ellipse cx="0.1" cy="0.1" rx="1.3" ry="1.9" fill="#120b08" />
+                <circle cx="-1.0" cy="-0.8" r="0.85" fill="#ffffff" opacity="0.95" />
+                <circle cx="1.0" cy="0.7" r="0.4" fill="#ffffff" opacity="0.6" />
+              </g>
+            </svg>
+          )}
         </div>
       </foreignObject>
-
-      {/* Open realistic emerald-amber kitten eyes when petted / meowing */}
-      {awake && (
-        <g pointerEvents="none" className="kitten-open-eyes">
-          {/* Left eye (angled slightly with kitten's tilted head) */}
-          <g transform="translate(27.5, 36.2) rotate(-14)">
-            <ellipse cx="0" cy="0" rx="4.2" ry="3.1" fill="#2a160c" />
-            <ellipse cx="0" cy="0" rx="3.5" ry="2.6" fill="url(#kittenOpenEyeIris)" />
-            <ellipse cx="0.2" cy="0.1" rx="1.6" ry="2.2" fill="#120b08" />
-            <circle cx="-1.1" cy="-0.9" r="0.95" fill="#ffffff" opacity="0.95" />
-            <circle cx="1.2" cy="0.8" r="0.45" fill="#ffffff" opacity="0.6" />
-          </g>
-          {/* Right eye */}
-          <g transform="translate(42.5, 33.4) rotate(-14)">
-            <ellipse cx="0" cy="0" rx="4.0" ry="3.0" fill="#2a160c" />
-            <ellipse cx="0" cy="0" rx="3.3" ry="2.5" fill="url(#kittenOpenEyeIris)" />
-            <ellipse cx="0.1" cy="0.1" rx="1.5" ry="2.1" fill="#120b08" />
-            <circle cx="-1.0" cy="-0.9" r="0.9" fill="#ffffff" opacity="0.95" />
-            <circle cx="1.1" cy="0.8" r="0.45" fill="#ffffff" opacity="0.6" />
-          </g>
-        </g>
-      )}
 
       {/* Heart SVG + "Meow" bubble when awake, otherwise peaceful floating Zzz */}
       {awake ? (

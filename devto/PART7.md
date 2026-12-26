@@ -44,6 +44,13 @@ Click **Re-Wrap Box** anytime to return the gift to its wrapped superposition an
 
 ---
 
+## 🐾 Community Fix (Thanks @nyaomaru!)
+
+Big thank you to **@nyaomaru** for spotting on Part 6 that the kitten's open emerald eyes shifted slightly upward when waking up!
+- Re-aligned both open eyes directly over the closed eyelids (`rotate(-20)` matching the kitten's head tilt) and moved them inside the `.kitten-breathe` layer in `src/components/SleepingKitten.tsx` so they breathe in lockstep without drifting.
+
+---
+
 ## 🛠️ Run It Yourself
 
 ```bash
