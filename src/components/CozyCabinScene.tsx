@@ -1638,9 +1638,9 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           </foreignObject>
         )}
 
-        {/* ================= SCHRÖDINGER'S SECRET SANTA QUANTUM GIFT BOX (ON RUG BESIDE DESK TREE) ================= */}
+        {/* ================= SCHRÖDINGER'S SECRET SANTA QUANTUM GIFT BOX (IN FRONT OF FIREPLACE) ================= */}
         <g
-          transform="translate(564, 706)"
+          transform="translate(886, 676)"
           className="interactive-zone"
           onClick={(e) => {
             e.stopPropagation();
@@ -1650,7 +1650,7 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
           onMouseLeave={() => setHoveredZone(null)}
           role="button"
           tabIndex={0}
-          aria-label="Schrödinger's Secret Santa wrapped gift box on the rug beside the desk tree. Click to unwrap."
+          aria-label="Schrödinger's Secret Santa wrapped gift box on the rug in front of the fireplace. Click to unwrap."
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
@@ -1658,39 +1658,41 @@ export const CozyCabinScene: React.FC<CozyCabinSceneProps> = ({
             }
           }}
         >
-          {/* Contact shadow on rug */}
-          <ellipse cx="32" cy="52" rx="33" ry="8" fill="#0d0705" opacity="0.52" />
+          <g transform="scale(2)">
+            {/* Contact shadow on rug */}
+            <ellipse cx="32" cy="52" rx="33" ry="8" fill="#0d0705" opacity="0.52" />
 
-          {/* 3D Wrapped Gift Box (Evergreen & Gold Ribbon + Crimson Bow) */}
-          <rect x="6" y="16" width="52" height="36" rx="4" fill="#1e4637" stroke="#10291f" strokeWidth="1.4" />
-          {/* Side depth shading */}
-          <rect x="44" y="16" width="14" height="36" rx="2" fill="#153226" opacity="0.7" />
-          {/* Vertical gold ribbon */}
-          <rect x="27" y="16" width="10" height="36" fill="#e6a844" />
-          {/* Lid */}
-          <rect x="3" y="8" width="58" height="11" rx="3" fill="#285c48" stroke="#122d22" strokeWidth="1.4" />
-          <rect x="27" y="8" width="10" height="11" fill="#ffb84d" />
+            {/* 3D Wrapped Gift Box (Evergreen & Gold Ribbon + Crimson Bow) */}
+            <rect x="6" y="16" width="52" height="36" rx="4" fill="#1e4637" stroke="#10291f" strokeWidth="1.4" />
+            {/* Side depth shading */}
+            <rect x="44" y="16" width="14" height="36" rx="2" fill="#153226" opacity="0.7" />
+            {/* Vertical gold ribbon */}
+            <rect x="27" y="16" width="10" height="36" fill="#e6a844" />
+            {/* Lid */}
+            <rect x="3" y="8" width="58" height="11" rx="3" fill="#285c48" stroke="#122d22" strokeWidth="1.4" />
+            <rect x="27" y="8" width="10" height="11" fill="#ffb84d" />
 
-          {/* Crisp SVG Crimson Ribbon Bow */}
-          <path d="M32,8 Q18,-5 17,6 Q18,13 32,10 Z" fill="#d9483b" stroke="#8f281f" strokeWidth="1" />
-          <path d="M32,8 Q46,-5 47,6 Q46,13 32,10 Z" fill="#d9483b" stroke="#8f281f" strokeWidth="1" />
-          <circle cx="32" cy="9" r="3.5" fill="#ffb347" stroke="#8f281f" strokeWidth="0.9" />
+            {/* Crisp SVG Crimson Ribbon Bow */}
+            <path d="M32,8 Q18,-5 17,6 Q18,13 32,10 Z" fill="#d9483b" stroke="#8f281f" strokeWidth="1" />
+            <path d="M32,8 Q46,-5 47,6 Q46,13 32,10 Z" fill="#d9483b" stroke="#8f281f" strokeWidth="1" />
+            <circle cx="32" cy="9" r="3.5" fill="#ffb347" stroke="#8f281f" strokeWidth="0.9" />
 
-          {/* Subtle floating SVG quantum sparkle glyphs (ψ, ✦, ❄) */}
-          <g pointerEvents="none" fontFamily="system-ui, sans-serif" fontWeight="700">
-            <text x="-4" y="12" fontSize="9.5" fill="#8ce0b3" className="quantum-sparkle quantum-sparkle-1">
-              ψ
-            </text>
-            <text x="58" y="4" fontSize="9" fill="#ffbe55" className="quantum-sparkle quantum-sparkle-2">
-              ✦
-            </text>
-            <text x="29" y="-8" fontSize="9" fill="#cce7ff" className="quantum-sparkle quantum-sparkle-3">
-              ❄
-            </text>
+            {/* Subtle floating SVG quantum sparkle glyphs (ψ, ✦, ❄) */}
+            <g pointerEvents="none" fontFamily="system-ui, sans-serif" fontWeight="700">
+              <text x="-4" y="12" fontSize="9.5" fill="#8ce0b3" className="quantum-sparkle quantum-sparkle-1">
+                ψ
+              </text>
+              <text x="58" y="4" fontSize="9" fill="#ffbe55" className="quantum-sparkle quantum-sparkle-2">
+                ✦
+              </text>
+              <text x="29" y="-8" fontSize="9" fill="#cce7ff" className="quantum-sparkle quantum-sparkle-3">
+                ❄
+              </text>
+            </g>
           </g>
 
           {hoveredZone === 'quantumGift' && (
-            <foreignObject x="-44" y="-38" width="152" height="28" pointerEvents="none">
+            <foreignObject x="-12" y="-36" width="152" height="28" pointerEvents="none">
               <div className="svg-hover-pill">
                 <span>Secret Santa Box</span>
               </div>

@@ -23,7 +23,7 @@ Welcome to **Part 7** (the grand Christmas Day finale!) of building **Forxé Coz
 ## ✨ What's New in Part 7
 
 ### 1. In-Room Quantum Gift Box & Drag/Hold Unwrapping (`CozyCabinScene.tsx`, `QuantumGiftModal.tsx`) 🎁ψ
-Sitting on the plush cat-fur rug right beside the desk tree is **Schrödinger's Secret Santa** — an evergreen-and-gold wrapped SVG gift box with a crimson ribbon bow and gently floating quantum sparkles (`ψ`, `✦`, `❄`):
+Sitting on the warm firelit cat-fur rug right in front of the fireplace is **Schrödinger's Secret Santa** — a large evergreen-and-gold wrapped SVG gift box with a crimson ribbon bow and gently floating quantum sparkles (`ψ`, `✦`, `❄`):
 - **Drag the Bow or Hold to Observe**: Clicking the gift box opens the focused **Schrödinger's Secret Santa** modal. Drag the SVG ribbon bow downward or hold **Hold to Observe & Unwrap** to collapse the wave function with a particle burst and a synthesized chime (`playGiftUnwrapBurst`).
 - **Live Server-Verified Date**: Every date-stamped keepsake uses the live Cloudflare `/api/calendar-day` edge clock (`2026-12-25` today!), with zero preview or forced-outcome controls.
 
